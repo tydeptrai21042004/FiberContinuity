@@ -1,3 +1,11 @@
+# Developer SDK integration preview (Spark revision)
+
+**New:** versioned installable browser SDK, optional React panel, standalone consumer examples, and technical guide. The SDK is ready for simulated recovery and read-only Testnet observation; real recovery remains blocked pending verified runtime/shutdown/storage evidence. See [Quickstart](docs/QUICKSTART.md), [Integration Guide](docs/INTEGRATION_GUIDE.md), [Technical Pitfalls](docs/TECHNICAL_PITFALLS.md), and [Spark Revision](docs/SPARK_REVISION.md).
+
+Run `npm run sdk:test` to build, pack, install in an independent temporary consumer, execute negative and positive tests, and typecheck public declarations. Prebuilt package: `releases/fibercontinuity-browser-sdk-1.1.0.tgz`.
+
+---
+
 > **v1.0.0 hosted automation:** The project can now monitor the user-supplied public CKB testnet address daily through Vercel Cron and run a disposable zero-channel Fiber WASM backup → simulated loss → restore → restart test through GitHub Actions. These are not proofs of funded-channel recovery or an end-to-end destructive restore. See [hosted setup](docs/HOSTED_AUTOMATION_V10.md) and [release notes](RELEASE_NOTES_V10.md).
 
 # FiberContinuity v0.9.0 — whole-node recovery safeguards
@@ -255,3 +263,13 @@ The maintainer recommended stopping the Fiber node and all database writers befo
 **Operator walkthrough:** start a new dedicated zero-channel Testnet node; inspect it; stop it explicitly; export and download the password-encrypted complete database archive; retain the original two Testnet keys and profile identifier outside browser storage; import the saved archive; recover into an absent/empty target while the node is stopped; verify full record readback; restart explicitly and inspect the original node identity and zero-channel state. Browser refresh can use *Prepare offline recovery*; it does not start an empty node to discover its database.
 
 A successful CI evidence JSON proves only the stated disposable zero-channel test stages. It **does not prove** upstream flush, channel-peer reconciliation, payment/invoice completeness or production-funds safety. Browser Web Locks fence cooperating same-origin tabs; they cannot assert control of uncooperative external processes. Runtime upgrades and migration of existing databases remain blocked unless deliberately supported and acceptance-tested. See [`docs/REVIEWER_41_ACCEPTANCE.md`](docs/REVIEWER_41_ACCEPTANCE.md).
+
+## Unified Spark verification (SDK revision)
+
+Only `.github/workflows/hosted-testnet.yml` is required; remove the older
+`ci.yml` when applying this revision to an existing checkout. It covers root
+application checks, installed SDK consumer tests, standalone example builds,
+synthetic Chromium recovery checks and trusted-branch hosted Testnet evidence.
+See [developer quickstart](docs/QUICKSTART.md) and [release acceptance](docs/RELEASE_ACCEPTANCE.md).
+The SDK is currently a simulation/observation preview; a supported real recovery
+adapter remains subject to the documented release gates.

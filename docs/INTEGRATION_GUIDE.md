@@ -1,0 +1,12 @@
+# Integration guide
+
+1. Install the versioned tarball in a fresh app (QUICKSTART). Run the simulation and verify the negative tests before touching Fiber.
+2. Keep one recovery client per app instance. The core orchestrator uses an exclusive operation lock and revalidates target at restore. Do not implement an alternative mutation path in the UI.
+3. For a developer-owned isolated Testnet provider, use `createTestnetObserver` with the exact runtime version, independently verified network identity, and a provider implementing `invokeCommand`. Verify the CKB RPC with `verifyCkbTestnetRpc`; this does not itself prove the provider is attached to that RPC. No private key is supplied to the SDK.
+4. Serve HTTPS (localhost for development) with COOP `same-origin` and COEP `require-corp`; check all workers, WASM, assets and RPC CORS. Call `inspectBrowserRecoveryReadiness()` before starting the real runtime.
+5. Treat any unavailable channel enumeration as unknown, not zero. The current SDK intentionally exposes read-only real observation. The original Vercel app contains an experimental 0.9.1 lab; its results do not establish committed-write shutdown safety.
+6. For a future real recovery release, pin exact JS/WASM artifact hash/source and dependency lockfile, validate upstream PR #1699 shutdown semantics, create a separate reviewed adapter for its storage schema, require verified writer fencing and an exclusive lease throughout checkpoint/restore, authenticate metadata, reject any nonempty or ambiguous target and any source with funded/active or unenumerated channels. The original node must remain stopped. Check restored bytes before restart, then verify isolated node identity and document observation limitations. Do not enable the SDK runtime gate until independently reproducible browser evidence passes. Never implement a caller-provided `force` flag or a version-only bypass.
+7. Independently exercise a source profile and clean target profile with the same supported network/config and retained identity keys (kept separately and securely if not part of the native archive). Test wrong passwords, tampering, mismatches, occupied targets, concurrent tabs, interrupted restore and unavailable observation. On uncertain state, leave the target quarantined.
+8. Publish only minimal evidence. No passwords, private keys, native dumps, raw RPC error text or full archives. A simulation test is not a real Testnet result.
+
+See TECHNICAL_PITFALLS, COMPATIBILITY, TROUBLESHOOTING, and the existing SECURITY document.

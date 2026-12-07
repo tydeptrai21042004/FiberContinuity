@@ -10,7 +10,7 @@ export default defineConfig({
   // Hosted API checks use node:test and are run separately with
   // `npm run test:hosted-api`. Vitest must not collect that file.
   test: {
-    exclude: [...configDefaults.exclude, "tests/*.test.mjs"]
+    exclude: [...configDefaults.exclude, "tests/*.test.mjs", "consumer-tests/**", "examples/**", "packages/**"]
   },
   build: {
     target: "es2022",

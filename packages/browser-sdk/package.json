@@ -1,0 +1,16 @@
+{
+  "name": "@fibercontinuity/browser-sdk",
+  "version": "1.1.0",
+  "description": "Browser recovery integration toolkit; simulation and Testnet observation preview",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {"node": ">=22"},
+  "files": ["dist", "react", "README.md"],
+  "exports": {
+    ".": {"types": "./dist/sdk/index.d.ts", "import": "./dist/sdk/index.js"},
+    "./fiber-wasm": {"types": "./dist/sdk/fiber-wasm.d.ts", "import": "./dist/sdk/fiber-wasm.js"},
+    "./react": {"types": "./react/index.d.ts", "import": "./react/index.js"}
+  },
+  "peerDependencies": {"react": "^19.0.0"},
+  "peerDependenciesMeta": {"react": {"optional": true}}
+}
