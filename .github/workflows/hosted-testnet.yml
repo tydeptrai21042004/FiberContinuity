@@ -1,77 +1,299 @@
-name: FiberContinuity cloud verification
+name: FiberContinuity CI and Spark verification
+
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
+  pull_request:
+  workflow_dispatch:
   schedule:
     - cron: '25 4 * * 1'
+
 permissions:
   contents: read
+
 concurrency:
-  group: fiber-evidence-${{ github.ref }}
-  cancel-in-progress: false
+  group: fiber-continuity-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CI: 'true'
+
 jobs:
   unit-and-build:
-    name: unit-and-build (Node ${{ matrix.node }})
+    name: Application checks (Node ${{ matrix.node }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         node: ['22', '24']
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      # This project ZIP does not include an npm lockfile.
-      # Cache only npm's download cache; do not ask setup-node to look for a missing lockfile.
-      - name: Cache npm downloads
-        uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-npm-${{ matrix.node }}-${{ hashFiles('package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-npm-${{ matrix.node }}-
+      - name: Check tracked files for recovery secrets
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          const tracked = execFileSync('git', ['ls-files', '-z'], {encoding:'utf8'}).split('\0');
+          const sensitive = tracked.filter(path => {
+            const name = path.split('/').pop();
+            return /\.fcr\.json$/i.test(name) || /private[-_]key/i.test(name) ||
+              (/^\.env(?:\.|$)/i.test(name) && !/^\.env\.(?:example|sample|template)$/i.test(name));
+          });
+          if (sensitive.length) {
+            console.error('::error::Tracked recovery archive or credential-like filename detected. Inspect git ls-files locally.');
+            process.exit(1);
+          }
+          console.log('Tracked filename safety check passed (not a comprehensive secret scan).');
+          NODE
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Typecheck, unit tests and production build
-        run: npm run check && npm run build && npm run test:hosted-api
+        run: |
+          if [[ -f package-lock.json || -f npm-shrinkwrap.json ]]; then
+            npm ci --no-audit --no-fund
+          else
+            echo '::warning::No npm lockfile is committed; dependency resolution is not fully reproducible.'
+            npm install --no-audit --no-fund
+          fi
+      - name: TypeScript and unit regression tests
+        run: npm run check
+      - name: Hosted API and evidence verifier tests
+        run: npm run test:hosted-api
+      - name: Production build
+        run: npm run build
 
-  real-browser-testnet:
-    name: Hosted disposable Fiber testnet (Node 22)
-    needs: unit-and-build
-    # Avoid calling real testnet when local checks already fail.
+  sdk-and-guides:
+    name: Spark developer deliverables
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
-      # This project ZIP does not include an npm lockfile.
-      # Cache only npm's download cache; do not ask setup-node to look for a missing lockfile.
-      - name: Cache npm downloads
-        uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-npm-22-${{ hashFiles('package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-npm-22-
+      - name: Require reusable SDK, examples and technical guides
+        run: |
+          node --input-type=module <<'NODE'
+          import { existsSync, statSync, readFileSync } from 'node:fs';
+          const required = [
+            'packages/browser-sdk/package.json',
+            'scripts/build-sdk.mjs',
+            'scripts/test-sdk-consumer.mjs',
+            'scripts/test-sdk-browser.mjs',
+            'consumer-tests/sdk-consumer.test.mjs',
+            'consumer-tests/types.ts',
+            'examples/vanilla-typescript/package.json',
+            'examples/react-fiber-dapp/package.json',
+            'docs/QUICKSTART.md',
+            'docs/INTEGRATION_GUIDE.md',
+            'docs/API_REFERENCE.md',
+            'docs/TECHNICAL_PITFALLS.md',
+            'docs/COMPATIBILITY.md',
+            'docs/TROUBLESHOOTING.md',
+            'docs/RELEASE_ACCEPTANCE.md',
+          ];
+          const missing = required.filter(f => !existsSync(f) || !statSync(f).isFile() || !statSync(f).size);
+          const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+          for (const name of ['sdk:build', 'sdk:pack', 'sdk:test', 'sdk:test:browser']) {
+            if (typeof pkg.scripts?.[name] !== 'string' || !pkg.scripts[name].trim()) missing.push(`package.json scripts.${name}`);
+          }
+          for (const item of missing) console.error(`::error::Missing Spark deliverable: ${item}`);
+          if (missing.length) {
+            console.error('The original prototype cannot pass the reusable toolkit gate. Apply the SDK revision first.');
+            process.exit(1);
+          }
+          const sdk = JSON.parse(readFileSync('packages/browser-sdk/package.json','utf8'));
+          if (!sdk.license || sdk.license === 'UNLICENSED') {
+            console.warn('::warning::Confirm the SDK open-source license before public release.');
+          }
+          console.log('Required deliverable files are present; content and real-runtime suitability still require review.');
+          NODE
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Install Chromium
-        run: npx playwright install chromium --with-deps
-      - name: Run actual zero-channel test; never treat missing WASM startup as PASS
-        env:
-          FIBER_CONTINUITY_URL: ${{ vars.FIBER_CONTINUITY_URL || 'https://fiber-continuity.vercel.app' }}
-          EVIDENCE_INGEST_TOKEN: ${{ secrets.EVIDENCE_INGEST_TOKEN }}
-        run: npm run test:hosted-browser
-      - name: Preserve redacted evidence even on failure
-        if: always()
+        run: |
+          if [[ -f package-lock.json || -f npm-shrinkwrap.json ]]; then
+            npm ci --no-audit --no-fund
+          else
+            echo '::warning::No root npm lockfile is committed.'
+            npm install --no-audit --no-fund
+          fi
+      - name: Build SDK and test installed package in independent consumer
+        run: npm run sdk:test
+      - name: Build independent TypeScript and React examples
+        run: |
+          for example in examples/vanilla-typescript examples/react-fiber-dapp; do
+            if [[ -f "$example/package-lock.json" || -f "$example/npm-shrinkwrap.json" ]]; then
+              npm --prefix "$example" ci --no-audit --no-fund
+            else
+              npm --prefix "$example" install --no-audit --no-fund
+            fi
+            npm --prefix "$example" run build
+          done
+      - name: Install Chromium for independent example tests
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise both production examples in isolated browser contexts
+        run: npm run sdk:test:browser
+      - name: Publish installable SDK as CI artifact
         uses: actions/upload-artifact@v4
         with:
-          name: fiber-testnet-evidence-${{ github.run_id }}
-          path: evidence/hosted-browser-evidence.json
-          if-no-files-found: warn
+          name: fibercontinuity-sdk-${{ github.run_id }}-${{ github.run_attempt }}
+          path: releases/fibercontinuity-browser-sdk-*.tgz
+          if-no-files-found: error
           retention-days: 30
+
+  real-browser-testnet:
+    name: Hosted disposable Fiber Testnet recovery
+    needs: unit-and-build
+    # Only the trusted default branch may access the production site or evidence token.
+    # PRs and feature branches still run both static/application and SDK jobs.
+    if: ${{ github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      FIBER_CONTINUITY_URL: ${{ vars.FIBER_CONTINUITY_URL || 'https://fiber-continuity.vercel.app' }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: |
+          if [[ -f package-lock.json || -f npm-shrinkwrap.json ]]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+      - name: Install pinned project Playwright Chromium
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Wait for exact Vercel deployment without running recovery
+        id: deployment
+        timeout-minutes: 7
+        run: |
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          import { readFileSync } from 'node:fs';
+          import { setTimeout as sleep } from 'node:timers/promises';
+          import { sourceFingerprint } from './scripts/source-fingerprint.mjs';
+          const site = process.env.FIBER_CONTINUITY_URL;
+          if (!/^https:\/\/[a-zA-Z0-9.-]+\/?$/.test(site || '')) throw new Error('Invalid deployment HTTPS hostname');
+          const base = site.replace(/\/$/, '');
+          const expected = sourceFingerprint();
+          const version = JSON.parse(readFileSync('package.json','utf8')).version;
+          const deadline = Date.now() + 5 * 60_000;
+          const browser = await chromium.launch({headless:true});
+          let ready = false;
+          try {
+            const page = await browser.newPage();
+            let attempt = 0;
+            while (Date.now() < deadline) {
+              attempt++;
+              try {
+                const response = await page.goto(base, {waitUntil:'domcontentloaded', timeout:15_000});
+                if (!response?.ok() || new URL(page.url()).origin !== base) throw new Error('Deployment not ready');
+                await page.getByText(`v${version}`, {exact:true}).first().waitFor({state:'visible',timeout:5000});
+                await page.getByRole('button', {name:/Real Fiber testnet/i}).click({timeout:5000});
+                const fingerprint = (await page.getByTestId('hosted-build-fingerprint').textContent({timeout:5000}))?.trim();
+                if (fingerprint === expected && await page.getByTestId('run-hosted-full-cycle').count() === 1) {
+                  ready = true;
+                  console.log('Exact source fingerprint and hosted recovery UI verified.');
+                  break;
+                }
+              } catch { /* Deployment may still be building; do not print raw errors. */ }
+              console.log(`Deployment readiness attempt ${attempt}: not ready.`);
+              await sleep(10_000);
+            }
+          } finally { await browser.close(); }
+          if (!ready) throw new Error('DEPLOYMENT_OUTDATED_OR_UNREACHABLE: deploy the exact checkout to the configured Vercel URL.');
+          NODE
+      - name: Run real zero-channel recovery and strict evidence verifier
+        id: recovery
+        timeout-minutes: 20
+        env:
+          EVIDENCE_INGEST_TOKEN: ${{ secrets.EVIDENCE_INGEST_TOKEN }}
+        run: |
+          rm -f evidence/hosted-browser-evidence.json
+          npm run test:hosted-browser
+          test -s evidence/hosted-browser-evidence.json
+      - name: Prepare redacted evidence and workflow status
+        if: ${{ always() }}
+        env:
+          DEPLOYMENT_OUTCOME: ${{ steps.deployment.outcome }}
+          RECOVERY_OUTCOME: ${{ steps.recovery.outcome }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/fiber-evidence"
+          # Preserve only this run's allowlisted report, never browser profiles or archives.
+          if [[ "$RECOVERY_OUTCOME" != skipped && -n "$RECOVERY_OUTCOME" && -s evidence/hosted-browser-evidence.json ]]; then
+            cp evidence/hosted-browser-evidence.json "$RUNNER_TEMP/fiber-evidence/"
+          fi
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          const record = {
+            schema: 'fiber-continuity-ci-status-v1',
+            commit: process.env.GITHUB_SHA,
+            runId: process.env.GITHUB_RUN_ID,
+            runAttempt: process.env.GITHUB_RUN_ATTEMPT,
+            deployment: process.env.DEPLOYMENT_OUTCOME || 'not-run',
+            recoveryAndVerifier: process.env.RECOVERY_OUTCOME || 'not-run',
+            scope: 'disposable-zero-channel-testnet-only',
+            fundedChannelRecoveryVerified: false,
+            upstreamFlushBarrierEstablished: false,
+            independentSdkRealRecoveryVerified: false
+          };
+          writeFileSync(join(process.env.RUNNER_TEMP,'fiber-evidence','workflow-status.json'), JSON.stringify(record,null,2)+'\n');
+          NODE
+      - name: Preserve redacted evidence even when validation fails
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: fiber-testnet-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/fiber-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
+  verification-summary:
+    name: Verification summary
+    needs: [unit-and-build, sdk-and-guides, real-browser-testnet]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      APPLICATION: ${{ needs.unit-and-build.result }}
+      SDK: ${{ needs.sdk-and-guides.result }}
+      BROWSER: ${{ needs.real-browser-testnet.result }}
+      BROWSER_REQUIRED: ${{ github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    steps:
+      - name: Summarize results and enforce required gates
+        run: |
+          {
+            echo '## FiberContinuity verification'
+            echo '| Check | Result |'
+            echo '| --- | --- |'
+            printf '| Application, API and production build (Node 22/24) | %s |\n' "$APPLICATION"
+            printf '| Installable SDK, independent consumers and guide files | %s |\n' "$SDK"
+            printf '| Hosted disposable zero-channel Testnet recovery | %s |\n' "$BROWSER"
+            echo ''
+            echo 'Hosted browser recovery is required only on the trusted default branch.'
+            echo 'A successful workflow does not prove upstream writer quiescence, funded-channel recovery, or real Testnet recovery through an independent SDK consumer. Guide content, licensing and final committee acceptance require separate review.'
+          } >> "$GITHUB_STEP_SUMMARY"
+          [[ "$APPLICATION" == success && "$SDK" == success ]] || exit 1
+          if [[ "$BROWSER_REQUIRED" == true ]]; then
+            [[ "$BROWSER" == success ]] || exit 1
+          else
+            [[ "$BROWSER" == skipped ]] || exit 1
+          fi
