@@ -1,6 +1,6 @@
 {
   "name": "fiber-continuity",
-  "version": "1.0.1",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -21,7 +21,10 @@
     "sdk:build": "node scripts/build-sdk.mjs",
     "sdk:pack": "npm run sdk:build && npm pack ./packages/browser-sdk --pack-destination releases",
     "sdk:test": "node scripts/test-sdk-consumer.mjs",
-    "sdk:test:browser": "node scripts/test-sdk-browser.mjs"
+    "sdk:test:browser": "node scripts/test-sdk-browser.mjs",
+    "test:sync": "node scripts/test-sync.mjs",
+    "test:sync:browser": "node scripts/test-sync.mjs --browser",
+    "demo:sync": "node scripts/dev-sync-fixture.mjs"
   },
   "dependencies": {
     "@nervosnetwork/fiber-js": "0.9.1",

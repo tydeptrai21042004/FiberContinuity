@@ -1,0 +1,28 @@
+FiberContinuity 1.2.0 changed-files overlay
+Base: 30fdb4f1f51ea7d4c5eee13d10daa3c53086c33f
+Extract at existing repository root, overwrite matching files. No files deleted.
+
+.env.example
+.github/workflows/ci.yml
+README.md
+api/sync.mjs
+api/wallet-observe.mjs
+docs/MULTI_DEVICE_SYNC.md
+docs/SPARK_PROPOSAL_V2.md
+docs/SYNC_TEST_HOSTED.log
+docs/SYNC_TEST_PROTOCOL.log
+docs/SYNC_VALIDATION.md
+package.json
+scripts/dev-sync-fixture.mjs
+scripts/sync-test-server.mjs
+scripts/test-sync-browser.mjs
+scripts/test-sync.mjs
+server/ckbMonitor.mjs
+server/syncRelay.mjs
+src/App.tsx
+src/components/RealFiberTestnetLab.tsx
+src/sync/protocol.ts
+src/wallet/WalletWorkspace.tsx
+src/wallet/wallet.css
+src/wallet/workspace.ts
+tests/sync.test.mjs

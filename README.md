@@ -1,3 +1,15 @@
+# FiberContinuity v1.2.0 — Wallet & device continuity preview
+
+A wallet-first, responsive Testnet dashboard with read-only public CKB capacity observation, optional actual Fiber node metadata, encrypted expiring device links, live snapshot polling, reconnection, and selective link revocation. The prior recovery and developer tools remain available. This is **not** simultaneous multi-node signing, channel database synchronization, or verified cross-device node migration.
+
+- [Setup and reviewer walkthrough](docs/MULTI_DEVICE_SYNC.md)
+- [Revised Spark main-post draft](docs/SPARK_PROPOSAL_V2.md)
+- [Actual validation and limitations](docs/SYNC_VALIDATION.md)
+
+Deploy to Vercel as before; configure server-only `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for cross-device sharing. No new npm dependencies. Run `npm run test:sync` for protocol/HTTP checks and `npm run test:sync:browser` for browser integration after installing Chromium. `npm run demo:sync` runs an explicitly fixture-backed local UI without Redis.
+
+---
+
 # Developer SDK integration preview (Spark revision)
 
 **New:** versioned installable browser SDK, optional React panel, standalone consumer examples, and technical guide. The SDK is ready for simulated recovery and read-only Testnet observation; real recovery remains blocked pending verified runtime/shutdown/storage evidence. See [Quickstart](docs/QUICKSTART.md), [Integration Guide](docs/INTEGRATION_GUIDE.md), [Technical Pitfalls](docs/TECHNICAL_PITFALLS.md), and [Spark Revision](docs/SPARK_REVISION.md).

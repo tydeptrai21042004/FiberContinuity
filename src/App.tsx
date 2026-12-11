@@ -19,11 +19,14 @@ import RecoveryProgress from "./components/RecoveryProgress";
 import RestoreConfirmDialog from "./components/RestoreConfirmDialog";
 import ColdStorageLab from "./components/ColdStorageLab";
 import RealFiberTestnetLab from "./components/RealFiberTestnetLab";
+import WalletWorkspace from "./wallet/WalletWorkspace";
+import type { NodeView } from "./wallet/workspace";
+import publicTestnet from "../public-testnet-config.json";
 
 const APP_VERSION = packageJson.version;
 const DEMO_PASSWORD = "fiber-demo-2026";
 
-type AppView = "overview" | "protect" | "recover" | "evidence" | "demo" | "storage" | "real-testnet";
+type AppView = "wallet" | "overview" | "protect" | "recover" | "evidence" | "demo" | "storage" | "real-testnet";
 
 type ArchiveOrigin = "created" | "imported" | null;
 
@@ -51,7 +54,8 @@ const scenarioCopy: Record<DemoFaultScenario, { title: string; detail: string; t
 };
 
 const navigation: Array<{ id: AppView; label: string; description: string }> = [
-  { id: "overview", label: "Overview", description: "System and recovery status" },
+  { id: "wallet", label: "Wallet & devices", description: "Live wallet view and secure links" },
+  { id: "overview", label: "Overview", description: "Reference recovery tools" },
   { id: "protect", label: "Create backup", description: "Protect the current state" },
   { id: "recover", label: "Recover", description: "Restore from an archive" },
   { id: "evidence", label: "Evidence", description: "Verification and reports" },
@@ -79,7 +83,11 @@ function errorText(error: unknown) {
 export default function App() {
   const adapter = useMemo(() => new DemoFiberAdapter(), []);
   const continuity = useMemo(() => new FiberContinuity(adapter), [adapter]);
-  const [view, setView] = useState<AppView>("overview");
+  const [view, setView] = useState<AppView>("wallet");
+  const [liveNode, setLiveNode] = useState<NodeView>(null);
+  const [companion, setCompanion] = useState(false);
+  const [labMounted, setLabMounted] = useState(false);
+  useEffect(() => { if (view === "real-testnet") setLabMounted(true); }, [view]);
   const [snapshot, setSnapshot] = useState<FiberSnapshot | null>(null);
   const [archive, setArchive] = useState<RecoveryArchive | null>(null);
   const [archiveOrigin, setArchiveOrigin] = useState<ArchiveOrigin>(null);
@@ -362,13 +370,13 @@ export default function App() {
   ] as const;
 
   return (
-    <main className="app-frame">
+    <main className={`app-frame${view === "wallet" ? " wallet-mode" : ""}`}>
       <header className="topbar">
-        <button className="brand brand-button" type="button" onClick={() => setView("overview")} aria-label="Open FiberContinuity overview">
+        <button className="brand brand-button" type="button" onClick={() => setView("wallet")} aria-label="Open FiberContinuity overview">
           <span className="brand-mark">FC</span><span>FiberContinuity</span><small>v{APP_VERSION}</small>
         </button>
         <div className="top-actions">
-          <span className="environment-badge"><i /> REFERENCE · TESTNET</span>
+          <span className="environment-badge"><i /> TESTNET · EXPERIMENTAL</span>
           <a href="https://github.com/tydeptrai21042004/FiberContinuity" target="_blank" rel="noreferrer">Source ↗</a>
           <a href="https://github.com/nervosnetwork/fiber" target="_blank" rel="noreferrer">Fiber ↗</a>
         </div>
@@ -377,23 +385,24 @@ export default function App() {
       <div className="shell">
         <aside className="sidebar" aria-label="Application navigation">
           <nav>
-            {navigation.map((item) => (
-              <button key={item.id} className={view === item.id ? "active" : ""} type="button" onClick={() => setView(item.id)}>
+            {navigation.filter(item => view !== "wallet" || ["wallet", "overview", "real-testnet"].includes(item.id)).map((item) => (
+              <button key={item.id} className={view === item.id ? "active" : ""} type="button" disabled={companion && item.id !== "wallet"} onClick={() => setView(item.id)}>
                 <strong>{item.label}</strong><small>{item.description}</small>
               </button>
             ))}
           </nav>
-          <div className="sidebar-status">
+          {view !== "wallet" && <div className="sidebar-status">
             <span>Environment</span><strong>Deterministic testnet</strong>
             <span>Adapter</span><strong>{snapshot?.adapter ?? "Inspecting…"}</strong>
             <span>Coverage</span><strong>{coverageSummary(snapshot)}</strong>
             <span>Last action</span><strong>{lastAction}</strong>
-          </div>
-          <div className="privacy-note"><strong>Local by design</strong><p>No recovery archive, password, seed phrase or recovery payload is uploaded by this reference UI.</p></div>
+          </div>}
+          <div className="privacy-note"><strong>Local by design</strong><p>Wallet view links share encrypted observations only. Recovery archives and keys remain local.</p></div>
         </aside>
 
         <section className="workspace">
-          <OperationBanner notice={notice} />
+          {view !== "wallet" && <OperationBanner notice={notice} />}
+          <div hidden={view !== "wallet"}><WalletWorkspace defaultAddress={publicTestnet.watchedAddress} getNode={()=>liveNode} navigate={setView} onCompanionChange={setCompanion}/></div>
 
           {view === "overview" && (
             <>
@@ -536,7 +545,7 @@ export default function App() {
           )}
 
           {view === "storage" && <ColdStorageLab />}
-          {view === "real-testnet" && <RealFiberTestnetLab />}
+          {(labMounted || view === "real-testnet") && <div hidden={view !== "real-testnet"}><RealFiberTestnetLab onObservation={setLiveNode} liveObservation={view === "wallet" && !companion}/></div>}
 
           {view === "demo" && (
             <>

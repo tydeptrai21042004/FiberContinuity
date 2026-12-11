@@ -1,0 +1,134 @@
+
+> fiber-continuity@1.2.0 test:hosted-api
+> node --test tests/hosted-api.test.mjs tests/hosted-source-fingerprint.test.mjs tests/verify-hosted-artifact.test.mjs
+
+TAP version 13
+# Subtest: user-supplied testnet address has a valid CKB2021 bech32m checksum and lock
+ok 1 - user-supplied testnet address has a valid CKB2021 bech32m checksum and lock
+  ---
+  duration_ms: 1.429172
+  type: 'test'
+  ...
+# Subtest: address checksum mutation and mainnet address are rejected
+ok 2 - address checksum mutation and mainnet address are rejected
+  ---
+  duration_ms: 0.496227
+  type: 'test'
+  ...
+# Subtest: indexer wallet balance uses precise bigint CKB capacity and exact lock
+ok 3 - indexer wallet balance uses precise bigint CKB capacity and exact lock
+  ---
+  duration_ms: 1.34718
+  type: 'test'
+  ...
+# Subtest: wrong RPC network fails closed
+ok 4 - wrong RPC network fails closed
+  ---
+  duration_ms: 0.485171
+  type: 'test'
+  ...
+# Subtest: indexer failure preserves chain verification without inventing a zero balance
+ok 5 - indexer failure preserves chain verification without inventing a zero balance
+  ---
+  duration_ms: 0.388605
+  type: 'test'
+  ...
+# Subtest: partial pagination must never claim a complete balance
+ok 6 - partial pagination must never claim a complete balance
+  ---
+  duration_ms: 0.388675
+  type: 'test'
+  ...
+# Subtest: Vercel evidence strips caller-controlled arbitrary fields
+ok 7 - Vercel evidence strips caller-controlled arbitrary fields
+  ---
+  duration_ms: 0.340433
+  type: 'test'
+  ...
+# Subtest: rejects false claims of funded channel recovery or forged watched address
+ok 8 - rejects false claims of funded channel recovery or forged watched address
+  ---
+  duration_ms: 0.158639
+  type: 'test'
+  ...
+# Subtest: cron endpoint is always unauthorized without a strong configured secret
+ok 9 - cron endpoint is always unauthorized without a strong configured secret
+  ---
+  duration_ms: 7.54061
+  type: 'test'
+  ...
+# Subtest: evidence ingestion refuses unauthenticated input
+ok 10 - evidence ingestion refuses unauthenticated input
+  ---
+  duration_ms: 0.642108
+  type: 'test'
+  ...
+# Subtest: complete disposable zero-channel recovery evidence is distinct from funded recovery
+ok 11 - complete disposable zero-channel recovery evidence is distinct from funded recovery
+  ---
+  duration_ms: 0.295184
+  type: 'test'
+  ...
+# Subtest: failure codes are strictly allowlisted before writing Vercel logs
+ok 12 - failure codes are strictly allowlisted before writing Vercel logs
+  ---
+  duration_ms: 0.154112
+  type: 'test'
+  ...
+# Subtest: cold-store failure reasons are fixed allowlisted labels, never raw browser exception text
+ok 13 - cold-store failure reasons are fixed allowlisted labels, never raw browser exception text
+  ---
+  duration_ms: 0.13254
+  type: 'test'
+  ...
+# Subtest: a report with contradictory failure fields is never accepted as passed
+ok 14 - a report with contradictory failure fields is never accepted as passed
+  ---
+  duration_ms: 0.128714
+  type: 'test'
+  ...
+# Subtest: full-cycle claims require four real browser negative controls
+ok 15 - full-cycle claims require four real browser negative controls
+  ---
+  duration_ms: 0.166902
+  type: 'test'
+  ...
+# Subtest: source fingerprint is stable and has a SHA-256 digest
+ok 16 - source fingerprint is stable and has a SHA-256 digest
+  ---
+  duration_ms: 12.24102
+  type: 'test'
+  ...
+# Subtest: source fingerprint includes exact hosted-browser export code
+ok 17 - source fingerprint includes exact hosted-browser export code
+  ---
+  duration_ms: 0.269376
+  type: 'test'
+  ...
+# Subtest: accepts complete, source-pinned, negative-tested, zero-channel report
+ok 18 - accepts complete, source-pinned, negative-tested, zero-channel report
+  ---
+  duration_ms: 1.089131
+  type: 'test'
+  ...
+# Subtest: rejects omissions of each real browser milestone
+ok 19 - rejects omissions of each real browser milestone
+  ---
+  duration_ms: 0.55748
+  type: 'test'
+  ...
+# Subtest: rejects missing negative controls, mismatched source, failed logs and fabricated github metadata
+ok 20 - rejects missing negative controls, mismatched source, failed logs and fabricated github metadata
+  ---
+  duration_ms: 0.330397
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70.854638

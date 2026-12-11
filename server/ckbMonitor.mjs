@@ -63,9 +63,8 @@ function formatShannons(sum) {
   const digits = sum.toString().padStart(9, '0');
   return `${digits.slice(0, -8) || '0'}.${digits.slice(-8)}`;
 }
-export async function checkPublicTestnet({ call = rpc, maxPages = 10 } = {}) {
+export async function checkPublicTestnet({ call = rpc, maxPages = 10, address = settings.watchedAddress } = {}) {
   const now = new Date().toISOString();
-  const address = settings.watchedAddress;
   const lock = decodeTestnetLock(address); // never query if invalid.
   const info = await call('get_blockchain_info', []);
   if (info?.chain !== 'ckb_testnet') throw Error('WRONG_NETWORK_NOT_TESTNET');

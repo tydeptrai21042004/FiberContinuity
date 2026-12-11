@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import publicTestnet from "../../public-testnet-config.json";
 import { ManagedFiberTestnetHost, PINNED_FIBER_VERSION } from "../adapters/ManagedFiberTestnetHost";
 import { createArchive, decryptArchive, parseArchive } from "../core/archive";
+import type { NodeView } from "../wallet/workspace";
 import type { RecoveryArchive, FiberSnapshot } from "../core/types";
 import { downloadJson } from "../browser/files";
 import { assertFiber091StorageContract } from "../adapters/Fiber091StorageContract";
@@ -56,7 +57,7 @@ function blankReport(source: HostedSmokeReport["source"], mode: HostedSmokeRepor
 }
 
 /** Real WASM testnet integration: a zero-channel experiment, not funded recovery. */
-export default function RealFiberTestnetLab() {
+export default function RealFiberTestnetLab({onObservation,liveObservation=false}:{onObservation?:(node:NodeView)=>void;liveObservation?:boolean} = {}) {
   const host = useRef<ManagedFiberTestnetHost | null>(null);
   const [profile, setProfile] = useState(makePrefix);
   const [nodeKey, setNodeKey] = useState("");
@@ -98,6 +99,32 @@ export default function RealFiberTestnetLab() {
   const [peers, setPeers] = useState<number | null>(null);
   const [restored, setRestored] = useState(false);
   const [restartVerified, setRestartVerified] = useState(false);
+  // Only expose a minimal read-only projection; never export keys or native storage.
+  useEffect(() => {
+    const h=host.current;
+    if (!h || !snapshot || snapshot.network!=="testnet" || snapshot.adapter!=="fiber-js") { onObservation?.(null); return; }
+    onObservation?.({id:snapshot.nodeId,capturedAt:snapshot.capturedAt,running:h.running,
+      channels:snapshot.capabilities.channels==="unavailable"?null:snapshot.channels.length,
+      payments:snapshot.capabilities.payments==="unavailable"?null:snapshot.payments.length,
+      invoices:snapshot.capabilities.invoices==="unavailable"?null:snapshot.invoices.length});
+  }, [snapshot,busy,onObservation]);
+  // Poll only while the wallet dashboard is visible; use the same operation
+  // mutex as recovery and never race a shutdown or mutation.
+  useEffect(() => {
+    if(!liveObservation)return;
+    let disposed=false;
+    const poll=async()=>{
+      const h=host.current;
+      if(disposed||!h?.running||operationActive.current)return;
+      operationActive.current=true;setBusy(true);
+      try{const info=await h.observe();if(!disposed){setSnapshot(info.snapshot);setPeers(info.peers);}}
+      catch{/* Keep last observation timestamp; the wallet marks it stale. */}
+      finally{operationActive.current=false;setBusy(false);}
+    };
+    const timer=window.setInterval(()=>void poll(),10000);
+    return()=>{disposed=true;clearInterval(timer);};
+  },[liveObservation]);
+
 
   const event = (action: string, more: Event = {}) =>
     setEvidence(old => [...old, redactEvidenceValue({ at: new Date().toISOString(), action, ...more }) as Event]);
