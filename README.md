@@ -1,3 +1,6 @@
+# Week 1 runtime update (v1.3.0)
+The default wallet remains read-only. The opt-in real Testnet lab now pins Fiber JS 0.10.1 (upstream PR #1699). Only isolated zero-channel experimental recovery is allowed; old runtime archives and real SDK mutation remain blocked. See [Week 1 verification](docs/WEEK1_VERIFICATION.md) for current evidence and exact commands. Older release notes below describe their original versions.
+
 # FiberContinuity v1.2.0 — Wallet & device continuity preview
 
 A wallet-first, responsive Testnet dashboard with read-only public CKB capacity observation, optional actual Fiber node metadata, encrypted expiring device links, live snapshot polling, reconnection, and selective link revocation. The prior recovery and developer tools remain available. This is **not** simultaneous multi-node signing, channel database synchronization, or verified cross-device node migration.

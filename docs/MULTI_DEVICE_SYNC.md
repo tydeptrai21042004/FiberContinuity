@@ -1,7 +1,7 @@
 # Wallet continuity preview: deployment and testing
 
 ## Scope
-The default dashboard is now a user-facing wallet view, not a recovery lab. It watches a public full-format CKB Testnet address through a fixed, chain-verified RPC, and can display a separately observed Fiber WASM node's identifier, running status and available record counts. The public CKB address is NOT proven to belong to the observed Fiber node. Neither source grants signing rights. The original recovery lab, synthetic recovery and SDK remain unchanged in scope; the pinned runtime is still Fiber JS 0.9.1. Do not use mainnet keys or funded channels.
+The default dashboard is now a user-facing wallet view, not a recovery lab. It watches a public full-format CKB Testnet address through a fixed, chain-verified RPC, and can display a separately observed Fiber WASM node's identifier, running status and available record counts. The public CKB address is NOT proven to belong to the observed Fiber node. Neither source grants signing rights. The original recovery lab, synthetic recovery and SDK remain unchanged in scope; the application runtime is now pinned to Fiber JS 0.10.1; see [Week 1 verification](WEEK1_VERIFICATION.md). Do not use mainnet keys or funded channels.
 
 ## Deploy
 1. Merge the changed files into the project and push to GitHub; use the existing Vercel project, Node 22+, Vite framework and build command `npm run build`.
@@ -20,7 +20,7 @@ The default dashboard is now a user-facing wallet view, not a recovery lab. It w
 ## Architecture and limitations
 `src/sync/protocol.ts` implements browser Web Crypto AES-256-GCM with a fresh 96-bit IV, explicit data projection, session ID and sequence authenticated as AAD. Each link gets independent random 256-bit read and write capabilities and a separate 256-bit encryption key. The encryption key and read capability are in the invitation fragment; only the read/write credentials needed for API calls are sent in request bodies. Redis stores hashes of those credentials, the latest opaque ciphertext, sequence and expiry. Atomic Lua scripts prevent sequence rollback and recreate-after-revocation races. A companion's read capability cannot write or revoke. A leaked complete invitation enables anyone to read that link until it expires or is revoked. This is not an authenticated ECDH/QR pairing protocol, device attestation or a signed publisher protocol. Holders of a shared encryption key can fabricate encrypted content; publisher write authority is enforced by the relay. Replay cursor protection is per live companion session, not durable across reload. The relay can deny service, withhold/replay data, and observe traffic metadata. The observation API receives the public CKB address explicitly; it does not receive keys or recovery data. Trust the deployed app and its dependencies; no independent security audit has been conducted.
 
-No hot IndexedDB replication, automatic failover, dual active nodes, payments, true cross-device private-key wallet migration, or funded recovery are implemented. No new archive or wallet seed is transmitted. The same existing recovery restrictions remain. The application release is 1.2.0; installable SDK 1.1.0 is preserved, not reissued with sync APIs. Developer-facing sync protocol is in source; a separately versioned SDK release can follow validation.
+No hot IndexedDB replication, automatic failover, dual active nodes, payments, true cross-device private-key wallet migration, or funded recovery are implemented. No new archive or wallet seed is transmitted. The same existing recovery restrictions remain. The application release is 1.3.0; installable SDK 1.1.0 is preserved, not reissued with sync APIs. Developer-facing sync protocol is in source; a separately versioned SDK release can follow validation.
 
 ## Test commands
 ```bash
@@ -32,4 +32,4 @@ npm run test:sync:browser
 npm run check
 npm run build
 ```
-The standalone browser fixture uses the actual new wallet UI, protocol and local HTTP relay with deterministic RPC responses. It does not exercise the React integration or live Redis/Fiber runtime. The browser suite is in CI. Run `npm run demo:sync` to try the fixture locally at http://127.0.0.1:4175 using two independent browser contexts. Production never returns fixture balance data.
+The standalone browser fixture uses the actual new wallet UI, protocol and local HTTP relay with deterministic RPC responses. It does not exercise the React integration or live Redis/Fiber runtime. The browser suite is explicitly executed in the Spark CI workflow. Run `npm run demo:sync` to try the fixture locally at http://127.0.0.1:4175 using two independent browser contexts. Production never returns fixture balance data.

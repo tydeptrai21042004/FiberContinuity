@@ -72,7 +72,7 @@ function markFailure(failureStage, failureCode) {
 }
 
 try {
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, ...(process.env.FC_CHROMIUM_EXECUTABLE ? {executablePath:process.env.FC_CHROMIUM_EXECUTABLE} : {}) });
   const context = await browser.newContext({ acceptDownloads: false });
   const page = await context.newPage();
   page.on('pageerror', error => console.error(`Page runtime error (name only): ${error.name}`));
@@ -134,7 +134,7 @@ try {
     negativeChecks: Object.fromEntries(negativeNames.map(name => [name, result.negativeChecks[name] === true])),
     provenance: { ...report.provenance, browserRunId: result.runId }
   };
-  // All positive milestones must be explicit booleans. The v0.9.1 test must
+  // All positive milestones must be explicit booleans. The zero-channel test must
   // never imply that funded-channel recovery or upstream flush was established.
   failed = requiredChecks.some(name => result.checks[name] !== true) ||
     negativeNames.some(name => result.negativeChecks[name] !== true);

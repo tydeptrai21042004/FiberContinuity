@@ -6,7 +6,7 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 const root = new URL('../', import.meta.url);
-const entrypoints = ['package.json', 'vite.config.ts', 'public-testnet-config.json', 'index.html'];
+const entrypoints = ['package.json', 'package-lock.json', 'vite.config.ts', 'public-testnet-config.json', 'index.html'];
 const directories = ['src', 'api', 'server', 'scripts'];
 function walk(dir) {
   const result = [];

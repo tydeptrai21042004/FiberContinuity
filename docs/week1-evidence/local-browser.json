@@ -1,0 +1,32 @@
+{
+  "runtime": "0.10.1",
+  "sourceFingerprint": "feaa320cfb3ad0a0f31cc0d8986f6c25b17c8731da44e6681463f5bf18a5ab4b",
+  "scope": "local-production-preview-disposable-testnet",
+  "startedAt": "2026-12-18T12:24:27.519Z",
+  "verdict": "passed",
+  "checks": {
+    "browserReady": true,
+    "testnetVerified": true,
+    "actualWasmNodeStarted": true,
+    "zeroChannelsObserved": true,
+    "workersStopped": true,
+    "encryptedColdBackup": true,
+    "archiveRoundtrip": true,
+    "stoppedDatabaseReadback": true,
+    "disposableProfileDeleted": true,
+    "wholeProfileRestored": true,
+    "zeroChannelRestartVerified": true,
+    "fundedChannelRecoveryVerified": false
+  },
+  "negativeChecks": {
+    "wrongPasswordRejected": true,
+    "tamperedArchiveRejected": true,
+    "occupiedRestoreRejected": true,
+    "interruptedRestartBlocked": true
+  },
+  "failure": null,
+  "walletResponsive": true,
+  "browserFailurePhase": null,
+  "browserFailureCategory": null,
+  "completedAt": "2026-12-18T12:24:43.252Z"
+}

@@ -1,7 +1,7 @@
 import { parseDocument } from "yaml";
 
 /**
- * Preserve the upstream v0.9.1 config's 0x-prefixed script hashes, type IDs,
+ * Preserve the pinned upstream config's 0x-prefixed script hashes, type IDs,
  * out-points and index values. The default YAML core schema coerces these into
  * JavaScript numbers (including lossy 256-bit values), which makes WASM node
  * initialization fail even though the browser and CKB RPC preflight pass.

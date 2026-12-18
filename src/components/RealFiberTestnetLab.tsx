@@ -5,7 +5,7 @@ import { createArchive, decryptArchive, parseArchive } from "../core/archive";
 import type { NodeView } from "../wallet/workspace";
 import type { RecoveryArchive, FiberSnapshot } from "../core/types";
 import { downloadJson } from "../browser/files";
-import { assertFiber091StorageContract } from "../adapters/Fiber091StorageContract";
+import { assertFiber0101StorageContract } from "../adapters/Fiber0101StorageContract";
 import { verifyCkbTestnetRpc, inspectBrowserRecoveryReadiness, requestDurableBrowserStorage,
   type TestnetRpcCheck, type BrowserRecoveryReadiness } from "../core/testnetReadiness";
 import { buildEvidenceChain, redactEvidenceValue } from "../core/reviewEvidence";
@@ -163,7 +163,7 @@ export default function RealFiberTestnetLab({onObservation,liveObservation=false
 
   const recordSource = async (h: ManagedFiberTestnetHost, bytes: Uint8Array) => {
     const dump = await h.withColdStore(async (store) => store.validateBytes(bytes));
-    assertFiber091StorageContract(dump);
+    assertFiber0101StorageContract(dump);
     return { profile: h.prefix, database: h.databaseName, nodeId: h.nodeId, backupChecksum: dump.checksum };
   };
   const offlineReadback = async (h: ManagedFiberTestnetHost) => {
@@ -223,7 +223,7 @@ export default function RealFiberTestnetLab({onObservation,liveObservation=false
       phase = "cold-store-export";
       const stable = await h.withColdStore(store => store.exportStableBytes());
       phase = "cold-store-schema";
-      assertFiber091StorageContract(stable.dump);
+      assertFiber0101StorageContract(stable.dump);
       phase = "archive-encryption";
       const encrypted = await createArchive(h.snapshot!, stable.bytes, passphrase);
       report.checks.encryptedColdBackup = true;
@@ -353,8 +353,8 @@ export default function RealFiberTestnetLab({onObservation,liveObservation=false
   return (
     <>
       <div className="demo-banner">
-        <strong>REAL FIBER JS 0.9.1 · TESTNET ONLY</strong>
-        <span>Actual WASM node and IndexedDB; strict whole-profile operations. No funded channels, hot backup, or guaranteed flush barrier.</span>
+        <strong>REAL FIBER JS 0.10.1 · TESTNET ONLY</strong>
+        <span>Actual WASM node and IndexedDB; strict whole-profile operations. No funded channels, hot backup, or independently certified channel safety.</span>
       </div>
       <div className="page-heading compact">
         <div>
@@ -394,7 +394,7 @@ export default function RealFiberTestnetLab({onObservation,liveObservation=false
         <section className="panel">
           <h2>1. Start and stop a dedicated testnet profile</h2>
           <p><strong>Use case reviewed by Fiber maintainers:</strong> a browser-based, self-custodial Testnet app needs to recover its <strong>entire stopped node database</strong> after losing the original browser profile. Keep the exported encrypted archive, original Fiber/CKB testnet keys, profile name and RPC configuration outside the affected browser. Device-to-device funded-channel migration and individual-channel rollback are NOT supported.</p>
-          <p><strong>Maintainer workflow:</strong> stop the node → export every IndexedDB record → authenticate the saved archive → restore into an absent or verified-empty database while stopped → restart and inspect. Fiber JS v0.9.1 does not acknowledge completed worker writes on <code>stop()</code>; matching reads are only an experimental zero-channel check, not a guaranteed consistent checkpoint. See <a href="https://github.com/nervosnetwork/fiber/pull/1699" target="_blank" rel="noreferrer">upstream shutdown PR #1699</a> for the proposed fix; use a released, tested implementation before claiming stronger guarantees.</p>
+          <p><strong>Maintainer workflow:</strong> stop the node → export every IndexedDB record → authenticate the saved archive → restore into an absent or verified-empty database while stopped → restart and inspect. Fiber JS v0.10.1 includes the upstream graceful shutdown fix. A resolved <code>stop()</code> is required before cold access; recovery is still an experimental zero-channel check. See <a href="https://github.com/nervosnetwork/fiber/pull/1699" target="_blank" rel="noreferrer">upstream shutdown PR #1699</a> for the upstream change. The exact package and browser results must be recorded before claiming compatibility.</p>
           <label className="field"><span>Unique testnet profile (save with archive)</span><input value={profile} onChange={(e: ChangeEvent<HTMLInputElement>) => setProfile(e.target.value)} disabled={!!host.current || busy} /></label>
           <label className="field"><span>Trusted CKB testnet HTTPS RPC endpoint</span><input value={rpcUrl} onChange={(e: ChangeEvent<HTMLInputElement>) => { setRpcUrl(e.target.value); setRpcCheck(null); }} placeholder="https://your-ckb-testnet-rpc.example" disabled={!!host.current || busy} /></label>
           <button className="ghost full-width" disabled={busy} onClick={() => void run("Checking browser isolation, storage and actual CKB network", async () => {
@@ -452,7 +452,7 @@ export default function RealFiberTestnetLab({onObservation,liveObservation=false
           })}>Inspect node, channels and peers</button>
           <button className="primary full-width" disabled={busy || !host.current?.running} onClick={() => void run("Stopping Fiber before cold storage", async () => {
             const h = requireHost(); await h.stop(); setSnapshot(h.snapshot);
-            event("fiber-workers-stopped", { workerFlushGuarantee: "upstream-not-documented", channelCount: h.snapshot?.channels.length ?? null });
+            event("fiber-workers-stopped", { workerFlushGuarantee: "upstream-stop-resolved-not-independently-certified", channelCount: h.snapshot?.channels.length ?? null });
           })}>Stop Fiber workers explicitly</button>
         </section>
 
@@ -464,7 +464,7 @@ export default function RealFiberTestnetLab({onObservation,liveObservation=false
             if (!snap || snap.channels.length !== 0 || snap.capabilities.channels === "unavailable") throw new Error("Require a real observed zero-channel snapshot captured immediately before stop.");
             const bytes = await h.withColdStore(async store => {
               const stable = await store.exportStableBytes();
-              assertFiber091StorageContract(stable.dump);
+              assertFiber0101StorageContract(stable.dump);
               return stable.bytes;
             });
             const saved = await createArchive(snap, bytes, password);
@@ -576,7 +576,7 @@ export default function RealFiberTestnetLab({onObservation,liveObservation=false
             schema: "fiber-continuity-testnet-evidence-v0.9", generatedAt: new Date().toISOString(),
             scope: "actual-fiber-js-testnet-zero-channel-experiment", runtime: PINNED_FIBER_VERSION,
             verifiedFundedChannelRecovery: false, verifiedAtomicCheckpoint: false,
-            shutdownGuarantee: "fiber-js-0.9.1-does-not-acknowledge-idb-flush",
+            shutdownGuarantee: "fiber-js-0.10.1-upstream-stop-contract-validation-required",
             credentialMaterialIncluded: false, operatorMustRunOnRealTestnet: true,
             recoveryStages: { storageReadback: readback, zeroChannelRestart: restartVerified ? "matched" : "not-tested",
               peerChannelSafety: "unverified", paymentInvoiceCoverage: "unavailable", journalStage: readColdJournal(profile)?.stage || "none" },

@@ -1,0 +1,6 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> fiber-continuity@1.3.0 test:runtime:package-browser
+> node scripts/test-runtime-package-browser.mjs
+
+PASS: real npm runtime import, Testnet config conversion, worker construction and pre-start stop in Chromium (no node start or recovery).

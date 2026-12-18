@@ -2,7 +2,7 @@
 
 | Pitfall | Cause / detection | Mitigation / validation |
 | --- | --- | --- |
-| Shutdown without flush | 0.9.1 stop does not establish completed writes; stable reads do not prove commit | Review upstream PR #1699 and exact build; run instrumented worker/storage regression; keep real SDK gate closed until proven |
+| Shutdown without flush | 0.9.1 stop does not establish completed writes; stable reads do not prove commit | 0.10.1 includes upstream PR #1699; pin exact build and require real browser evidence; keep real SDK gate closed until proven |
 | Multiple writers | Tabs and workers share origin storage | Stable unique profile identity, shared Web Lock protocol and native writer fencing; race tests with two tabs |
 | Wrong database | Naming/schema changes or multiple candidates | Exact database enumeration and reviewed schema contract; reject ambiguous names; existing `fiber091-storage-contract.test.ts` |
 | Missing browser isolation | COOP/COEP or resource headers absent | Check `crossOriginIsolated`, SharedArrayBuffer, secure context; `browser-config.test.ts` |

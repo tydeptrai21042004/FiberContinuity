@@ -10,6 +10,7 @@ describe("redacted hosted WASM diagnostics", () => {
   it("distinguishes browser worker/WASM assets from CKB RPC and isolation", () => {
     expect(classifyHostedFailure(new Error("Failed to fetch dynamically imported module"))).toBe("FIBER_WASM_ASSET_OR_WORKER");
     expect(classifyHostedFailure(new Error("CKB RPC browser CORS failed"))).toBe("CKB_RPC_CONNECTIVITY");
+    expect(classifyHostedFailure(new Error("CKB RPC test failed or browser CORS blocked the request"))).toBe("CKB_RPC_CONNECTIVITY");
     expect(classifyHostedFailure(new Error("Missing SharedArrayBuffer"))).toBe("BROWSER_ISOLATION");
   });
   it("does not pretend that an unknown failure was a recovery success", () => {

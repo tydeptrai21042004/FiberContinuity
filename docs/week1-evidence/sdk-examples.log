@@ -1,0 +1,9 @@
+Observed terminal results from npm --prefix examples/vanilla-typescript run build:
+✓ 13 modules transformed.
+✓ built in 250ms
+Observed terminal results from npm --prefix examples/react-fiber-dapp run build:
+✓ 38 modules transformed.
+✓ built in 1.43s
+Observed terminal output from npm run sdk:test:browser, exit code 0:
+PASS vanilla-typescript: built package, download/import across isolated contexts, occupied target, wrong password, synthetic recovery
+PASS react-fiber-dapp: built package, download/import across isolated contexts, occupied target, wrong password, synthetic recovery

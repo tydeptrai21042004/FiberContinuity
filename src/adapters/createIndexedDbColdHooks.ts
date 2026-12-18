@@ -1,7 +1,7 @@
 import type { FiberSnapshot, RestoreTargetAssessment } from "../core/types";
 import type { NativeRecoveryHooks } from "./FiberJsAdapter";
 import { IndexedDbColdStore } from "./IndexedDbColdStore";
-import { assertFiber091StorageContract } from "./Fiber091StorageContract";
+import { assertPinnedFiberStorageContract } from "./Fiber0101StorageContract";
 
 /**
  * Host integration for a version-pinned Fiber JS testnet node.
@@ -82,14 +82,14 @@ export function createIndexedDbColdHooks(host: ColdFiberHost): {
       await host.stopAndFence();
       try {
         const stable = await store.exportStableBytes();
-        assertFiber091StorageContract(stable.dump);
+        assertPinnedFiberStorageContract(host.fiberVersion, stable.dump);
         return { snapshot, nativeBackup: stable.bytes };
       } finally {
         // Host may deliberately remain stopped; no implicit unsafe restart.
         await host.resumeAfterBackup();
       }
     },
-    async exportBackup() { const stable = await store.exportStableBytes(); assertFiber091StorageContract(stable.dump); return stable.bytes; },
+    async exportBackup() { const stable = await store.exportStableBytes(); assertPinnedFiberStorageContract(host.fiberVersion, stable.dump); return stable.bytes; },
     async inspectRestoreTarget(source) {
       // Preflight is strictly non-mutating: do NOT stop a healthy running node.
       // An operator must stop it first; fail if the host is still active.
@@ -116,7 +116,7 @@ export function createIndexedDbColdHooks(host: ColdFiberHost): {
     },
     async restoreBackup(bytes) {
       await host.assertOfflineAndExclusive();
-      assertFiber091StorageContract(await store.validateBytes(bytes));
+      assertPinnedFiberStorageContract(host.fiberVersion, await store.validateBytes(bytes));
       await store.restoreBytes(bytes);
     },
     restartAfterRestore: () => host.startRestoredForIsolatedInspection()

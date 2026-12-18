@@ -1,0 +1,11 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> fiber-continuity@1.3.0 runtime:verify
+> node scripts/verify-runtime.mjs
+
+{
+  "runtime": "0.10.1",
+  "npmIntegrity": "sha512-hEFRwGXqOvWksPYA1iennV6wXZcG/oWhOu0nSnPZZ8M6kqcFn5Fr274kvxSnvtGqfznXiRU8XyB9IJKKIqtuwQ==",
+  "bundledDistributionSHA256": "5873d2c131a855c75656fe745fc9a9b0d8b30be040d18ba9a76a12c23b816fad",
+  "scope": "artifact identity only; not a recovery or shutdown certification"
+}

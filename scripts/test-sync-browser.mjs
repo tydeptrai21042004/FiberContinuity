@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {startSyncTestServer} from './sync-test-server.mjs';
 const server=await startSyncTestServer({compiled:process.env.FC_SYNC_COMPILED});
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true, ...(process.env.FC_CHROMIUM_EXECUTABLE ? {executablePath:process.env.FC_CHROMIUM_EXECUTABLE} : {})});
 const check=(label)=>console.log(`PASS: ${label}`);
 try{
   const desktop=await browser.newContext({viewport:{width:1280,height:900}});const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const third=await browser.newContext({viewport:{width:768,height:900}});

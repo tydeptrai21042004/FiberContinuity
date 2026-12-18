@@ -1,8 +1,9 @@
 /**
- * Experimental, opt-in REAL @nervosnetwork/fiber-js 0.9.1 browser node host.
+ * Experimental, opt-in REAL @nervosnetwork/fiber-js 0.10.1 browser node host.
  * Deliberately testnet-only, isolated (no automatic bootnodes), without payment
  * or channel-writing UI. This is NOT a channel-safe restoration implementation:
- * Fiber.stop() terminates workers but does not document a flush/commit barrier.
+ * Fiber 0.10.1 waits for worker shutdown acknowledgments; the complete
+ * integration and storage lifecycle must still be validated in a real browser.
  * Do not remove the zero-channel guard without an upstream checkpoint protocol.
  */
 import type { Fiber } from "@nervosnetwork/fiber-js";
@@ -12,12 +13,12 @@ import type { FiberSnapshot } from "../core/types";
 import type { FiberLike } from "./FiberJsAdapter";
 import { FiberJsAdapter } from "./FiberJsAdapter";
 import { IndexedDbColdStore } from "./IndexedDbColdStore";
-import { assertFiber091StorageContract } from "./Fiber091StorageContract";
+import { assertFiber0101StorageContract } from "./Fiber0101StorageContract";
 import { createIndexedDbColdHooks, type ColdFiberHost } from "./createIndexedDbColdHooks";
 import { assertStartAllowed } from "../core/coldRecoveryJournal";
 import { assertSafeRpcUrl, verifyCkbTestnetRpc, type TestnetRpcCheck } from "../core/testnetReadiness";
 
-export const PINNED_FIBER_VERSION = "0.9.1";
+export const PINNED_FIBER_VERSION = "0.10.1";
 const PREFIX_RE = /^fc-testnet-[a-z0-9-]{8,90}$/;
 const secret = (hex: string, label: string) => {
   if (!/^(?:0x)?[0-9a-fA-F]{64}$/.test(hex)) throw new Error(`${label} must be 32 bytes of hexadecimal.`);
@@ -62,7 +63,7 @@ export interface ManagedProfileOptions {
   ckbKeyHex: string;
 }
 export interface RealNodeEvidence {
-  kind: "fiber-js-0.9.1-testnet-observation";
+  kind: "fiber-js-0.10.1-testnet-observation";
   at: string;
   prefix: string;
   databaseName: string | null;
@@ -71,7 +72,7 @@ export interface RealNodeEvidence {
   channelCount: number | null;
   peerCount: number | null;
   storageReadback: "not-run" | "matched";
-  workerFlushGuarantee: "not-provided-by-upstream";
+  workerFlushGuarantee: "upstream-stop-contract-not-independently-certified";
   rpcChainVerified: "ckb_testnet" | "not-checked";
   channelSafety: "not-established";
 }
@@ -121,7 +122,7 @@ export class ManagedFiberTestnetHost implements ColdFiberHost {
     const fiber = new Fiber(8 << 20, 8 << 20);
     try {
       const config = browserFiberTestnetConfig(fiber.getDefaultConfig("testnet", options.ckbRpcUrl));
-      return new ManagedFiberTestnetHost(options, config, `testnet:fiber-js-0.9.1:config-sha256:${await sha(config)}`);
+      return new ManagedFiberTestnetHost(options, config, `testnet:fiber-js-0.10.1:config-sha256:${await sha(config)}`);
     } finally { await fiber.stop(); }
   }
   get running(): boolean { return this.fiber !== null; }
@@ -225,15 +226,15 @@ export class ManagedFiberTestnetHost implements ColdFiberHost {
     this.fiber = null;
     this.lastSnapshot = observed;
     // Only fully enumerated, empty channels can remain eligible for this lab.
-    // Fiber JS 0.9.1 does not provide a completed-writes acknowledgement;
-    // this is deliberately NOT a backed-up funded-channel safety proof.
+    // Successful upstream stop acknowledges database work; this is
+    // still not a funded-channel safety proof.
     if (!observed || observed.capabilities.channels === "unavailable" || observed.channels.length !== 0) {
       this.lossSimulationPermitted = false;
     }
     await this.activeRelease?.(); this.activeRelease = null;
     // No pre-stop inspection means no backup or restore authorization.
     if (inspectFailure) throw new Error(`Fiber stopped, but final channel inspection failed; cold backup is BLOCKED: ${String(inspectFailure)}`);
-    // Upstream stop() does NOT guarantee a flush barrier; funded restores remain disabled.
+    // A resolved stop is required. Funded restores remain disabled.
   }
   /** Quiescent cold mode is never entered implicitly by preflight. */
   async acquireExclusiveRecoveryLease(): Promise<() => Promise<void>> {
@@ -276,10 +277,10 @@ export class ManagedFiberTestnetHost implements ColdFiberHost {
   async verifyRestoredBytes(source: Uint8Array): Promise<{ checksum: string; bytes: number }> {
     return this.withColdStore(async (store) => {
       const expected = await store.validateBytes(source);
-      assertFiber091StorageContract(expected);
+      assertFiber0101StorageContract(expected);
       const actualBytes = await store.exportBytes();
       const actual = await store.validateBytes(actualBytes);
-      assertFiber091StorageContract(actual);
+      assertFiber0101StorageContract(actual);
       if (actual.checksum !== expected.checksum) {
         throw new Error("Restored IndexedDB differs from authenticated archive. Keep profile offline and quarantined.");
       }
@@ -321,11 +322,11 @@ export class ManagedFiberTestnetHost implements ColdFiberHost {
       if (!last) throw new Error("Missing pre-loss state.");
       this.ensureNoChannels(last);
       const source = await store.validateBytes(authenticatedBackup);
-      assertFiber091StorageContract(source);
+      assertFiber0101StorageContract(source);
       // Both stopped-database reads and the delete happen while all cooperating
       // tabs are fenced by the SAME Web Lock. A stale saved copy is rejected.
       const current = await store.exportStableBytes();
-      assertFiber091StorageContract(current.dump);
+      assertFiber0101StorageContract(current.dump);
       if (source.checksum !== current.dump.checksum) {
         throw new Error("Saved archive differs from the current complete IndexedDB state. Destructive simulation BLOCKED.");
       }
@@ -355,7 +356,7 @@ export class ManagedFiberTestnetHost implements ColdFiberHost {
     }
     const store = new IndexedDbColdStore(json.database, async () => {});
     const dump = await store.validateBytes(bytes);
-    assertFiber091StorageContract(dump);
+    assertFiber0101StorageContract(dump);
     this.databaseName = dump.database;
     this.nodeId = snapshot.nodeId;
     this.lastSnapshot = snapshot;
@@ -370,10 +371,10 @@ export class ManagedFiberTestnetHost implements ColdFiberHost {
       waitForRecoveryStable: async () => this.adapter.inspect() });
   }
   evidence(storageReadback: "not-run" | "matched", peerCount: number | null): RealNodeEvidence {
-    return { kind: "fiber-js-0.9.1-testnet-observation", at: new Date().toISOString(), prefix: this.prefix,
+    return { kind: "fiber-js-0.10.1-testnet-observation", at: new Date().toISOString(), prefix: this.prefix,
       databaseName: this.databaseName || null, networkIdentity: this.networkIdentity,
       nodeId: this.nodeId || null, channelCount: this.lastSnapshot?.channels.length ?? null,
-      peerCount, storageReadback, workerFlushGuarantee: "not-provided-by-upstream", channelSafety: "not-established",
+      peerCount, storageReadback, workerFlushGuarantee: "upstream-stop-contract-not-independently-certified", channelSafety: "not-established",
       rpcChainVerified: this.lastRpcCheck?.chain ?? "not-checked" };
   }
 }

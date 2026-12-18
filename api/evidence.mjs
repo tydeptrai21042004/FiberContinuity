@@ -52,7 +52,7 @@ export function normalizeEvidence(payload) {
       'COLD_STORE_HOST_NAME','COLD_STORE_HOST_RELEASE','COLD_STORE_UNKNOWN'
     ].includes(payload.storageFailureReason) ? payload.storageFailureReason : null,
     isolatedZeroChannelRestoreReported:payload.mode === 'disposable-full-cycle' && status === 'passed',
-    // Real JS 0.9.1 stop() is not an IDB flush acknowledgement (maintainer #41).
+    // A successful lab stop does not establish an independently verified flush guarantee.
     // Do not upgrade this claim based on repeated snapshot hashes.
     idbShutdownFlushVerified:false, fundedChannelRestoreVerified:false, externallyAttested:false};
 }

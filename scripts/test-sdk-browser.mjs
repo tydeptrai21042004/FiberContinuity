@@ -12,7 +12,7 @@ const cases = [
   {name:'vanilla-typescript', password:'Password', backup:'Create and download backup', validate:'Validate', restore:'Confirm restore', pass:'Preflight passed. Confirm restore.', blocked:'Operation blocked or failed.', result:/"overall":\s*"healthy"/},
   {name:'react-fiber-dapp', password:'Archive password', backup:'Create backup', download:'Download archive', validate:'Validate target', restore:'Confirm restore', pass:'Preflight passed. Confirm restore explicitly.', blocked:'Operation blocked or failed. No success is claimed; consult the host recovery procedure.', result:/Recovery result: healthy\./}
 ];
-const browser = await chromium.launch({headless:true});
+const browser = await chromium.launch({headless:true, ...(process.env.FC_CHROMIUM_EXECUTABLE ? {executablePath:process.env.FC_CHROMIUM_EXECUTABLE} : {})});
 try {
   for (const example of cases) {
     const root = resolve('examples', example.name, 'dist');

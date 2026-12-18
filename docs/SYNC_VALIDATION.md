@@ -1,3 +1,5 @@
+> Historical v1.2.0 validation. See [Week 1 verification](WEEK1_VERIFICATION.md) for the v1.3.0 runtime and browser results.
+
 # Validation report — wallet continuity revision
 
 Source baseline: FiberContinuity-main(4).zip, commit 30fdb4f1f51ea7d4c5eee13d10daa3c53086c33f. Node 22.16.0 and globally available TypeScript 5.8.3. Application release 1.2.0.
