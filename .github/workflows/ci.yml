@@ -29,11 +29,15 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-npm-${{ matrix.node }}-
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: TypeScript and unit tests
         run: npm run check
       - name: Hosted API tests
         run: npm run test:hosted-api
+      - name: Verify runtime artifact
+        run: npm run runtime:verify
+      - name: Sync protocol and HTTP regression
+        run: npm run test:sync
       - name: Production build
         run: npm run build
       - name: Verify no tracked recovery secrets
