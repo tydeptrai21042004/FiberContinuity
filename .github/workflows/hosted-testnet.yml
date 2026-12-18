@@ -67,6 +67,10 @@ jobs:
         run: npm run check
       - name: Hosted API and evidence verifier tests
         run: npm run test:hosted-api
+      - name: Verify exact runtime artifact
+        run: npm run runtime:verify
+      - name: Synchronization protocol tests
+        run: npm run test:sync
       - name: Production build
         run: npm run build
 
@@ -142,6 +146,10 @@ jobs:
           done
       - name: Install Chromium for independent example tests
         run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise pinned Fiber package bootstrap in Chromium
+        run: npm run test:runtime:package-browser
+      - name: Exercise wallet synchronization in isolated browser contexts
+        run: npm run test:sync:browser
       - name: Exercise both production examples in isolated browser contexts
         run: npm run sdk:test:browser
       - name: Publish installable SDK as CI artifact
