@@ -34,17 +34,47 @@ try {
       const el=name=>page.locator('[data-el="'+name+'"]');
       const click=name=>page.locator('[data-act="'+name+'"]').click();
       const contains=async(name,value)=>page.waitForFunction(({name,value})=>document.querySelector('[data-el="'+name+'"]')?.textContent?.includes(value),{name,value});
+      const assertNoOverflow=async(label)=>{
+        const layout=await page.evaluate(()=>{
+          const viewport=document.documentElement.clientWidth;
+          return {viewport,scrollWidth:document.documentElement.scrollWidth,
+            offenders:[...document.querySelectorAll('body *')].filter(element=>{
+              const rect=element.getBoundingClientRect();
+              return rect.width>0 && (rect.right>viewport+1 || rect.left < -1);
+            }).slice(0,12).map(element=>({tag:element.tagName,className:element.getAttribute('class')}))};
+        });
+        assert(layout.scrollWidth<=layout.viewport+1,label+' at '+width+'px: '+JSON.stringify(layout));
+      };
+      const assertWideFontLayout=async(label)=>{
+        // A runner's system font can be wider than the local Chromium fallback.
+        // Exercise that layout without hiding overflow or modifying production styles.
+        const stylesheet=await page.addStyleTag({content:':root, .fw-page { font-family: DejaVu Sans, monospace !important; }'});
+        try {
+          await page.evaluate(()=>document.fonts.ready);
+          await assertNoOverflow(label+' (wide fallback font)');
+          const warning=page.locator('.environment-badge');
+          assert(await warning.isVisible());
+          const bounds=await warning.boundingBox();
+          assert(bounds && bounds.x>=0 && bounds.x+bounds.width<=width+1,'Testnet warning must fit the viewport');
+        } finally { await stylesheet.evaluate(element=>element.remove()); }
+      };
       await page.goto(url);
       await page.getByRole('heading',{name:'Your wallet, everywhere.'}).waitFor();
       assert(await page.evaluate(()=>crossOriginIsolated && isSecureContext));
-      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Initial overflow at '+width);
+      await page.evaluate(()=>document.fonts.ready);
+      await assertNoOverflow('Initial overflow');
+      if(width<=390)await assertWideFontLayout('Initial overflow');
       assert(await page.getByRole('button',{name:'Refresh observation'}).isDisabled());
       await page.getByLabel('Public Testnet address').fill('ckb1invalid');
       await page.getByLabel('Public Testnet address').press('Enter');
       await contains('notice','lowercase full CKB Testnet address');
       assert.equal(requests,0);
       await click('sample');await contains('balance','125.00000000');
-      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Observation overflow at '+width);
+      await assertNoOverflow('Observation overflow');
+      if(width<=390){
+        await assertWideFontLayout('Observation overflow');
+        pass(width+'px wide fallback font layout and visible Testnet warning');
+      }
       pass(width+'px responsive wallet, keyboard validation and observation');
       if(width===390){
         for(const m of ['partial','stale','offline']){

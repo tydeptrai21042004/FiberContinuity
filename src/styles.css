@@ -390,6 +390,13 @@ footer { display: flex; justify-content: space-between; gap: 20px; border-top: 1
 }
 
 @media (max-width: 390px) {
+  /* Keep the full Testnet warning visible even with wider system fonts.
+     The two header groups can move to separate rows rather than overflow. */
+  .topbar { height: auto; min-height: 66px; flex-wrap: wrap; gap: 8px; padding: 10px 0; }
+  .brand, .top-actions { min-width: 0; max-width: 100%; }
+  .brand > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+  .brand-mark, .environment-badge i { flex-shrink: 0; }
+  .environment-badge, .wallet-mode .environment-badge { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
   .snapshot-grid { grid-template-columns: 1fr; }
   .archive-progress { grid-template-columns: 1fr; }
   .brand { gap: 7px; }
