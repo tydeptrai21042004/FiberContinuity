@@ -1,0 +1,167 @@
+(node:41) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> fiber-continuity@1.3.1 test:week1
+> node --experimental-strip-types --test tests/week1*.test.mjs
+
+(node:54) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:61) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: root manifest and lockfile agree on app and exact Fiber runtime
+ok 1 - root manifest and lockfile agree on app and exact Fiber runtime
+  ---
+  duration_ms: 2.367722
+  type: 'test'
+  ...
+# Subtest: hosting isolation and security headers are present
+ok 2 - hosting isolation and security headers are present
+  ---
+  duration_ms: 0.27854
+  type: 'test'
+  ...
+# Subtest: fingerprint changes on source, lockfile, hosting, TS configuration, and added script changes
+ok 3 - fingerprint changes on source, lockfile, hosting, TS configuration, and added script changes
+  ---
+  duration_ms: 37.202053
+  type: 'test'
+  ...
+# (node:62) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: zero capacity is a valid observation, not missing data
+ok 4 - zero capacity is a valid observation, not missing data
+  ---
+  duration_ms: 1.490238
+  type: 'test'
+  ...
+# Subtest: wallet fails closed: incomplete
+ok 5 - wallet fails closed: incomplete
+  ---
+  duration_ms: 0.182575
+  type: 'test'
+  ...
+# Subtest: wallet fails closed: syncing
+ok 6 - wallet fails closed: syncing
+  ---
+  duration_ms: 0.075323
+  type: 'test'
+  ...
+# Subtest: wallet fails closed: wrongType
+ok 7 - wallet fails closed: wrongType
+  ---
+  duration_ms: 0.063967
+  type: 'test'
+  ...
+# Subtest: wallet fails closed: noPrecision
+ok 8 - wallet fails closed: noPrecision
+  ---
+  duration_ms: 0.243568
+  type: 'test'
+  ...
+# Subtest: wallet fails closed: negative
+ok 9 - wallet fails closed: negative
+  ---
+  duration_ms: 0.094412
+  type: 'test'
+  ...
+# Subtest: wallet fails closed: missingTime
+ok 10 - wallet fails closed: missingTime
+  ---
+  duration_ms: 0.130417
+  type: 'test'
+  ...
+# Subtest: wallet fails closed: badTime
+ok 11 - wallet fails closed: badTime
+  ---
+  duration_ms: 0.068123
+  type: 'test'
+  ...
+# Subtest: wallet fails closed: stale
+ok 12 - wallet fails closed: stale
+  ---
+  duration_ms: 0.221014
+  type: 'test'
+  ...
+# Subtest: wallet fails closed: future
+ok 13 - wallet fails closed: future
+  ---
+  duration_ms: 0.342627
+  type: 'test'
+  ...
+# Subtest: wallet fails closed: oversized
+ok 14 - wallet fails closed: oversized
+  ---
+  duration_ms: 0.12614
+  type: 'test'
+  ...
+# Subtest: wallet rejects wrongChain
+ok 15 - wallet rejects wrongChain
+  ---
+  duration_ms: 0.231799
+  type: 'test'
+  ...
+# Subtest: wallet rejects wrongAddress
+ok 16 - wallet rejects wrongAddress
+  ---
+  duration_ms: 0.064388
+  type: 'test'
+  ...
+# Subtest: malformed wallet payload rejected
+ok 17 - malformed wallet payload rejected
+  ---
+  duration_ms: 0.122915
+  type: 'test'
+  ...
+# Subtest: freshness boundary and future clock skew
+ok 18 - freshness boundary and future clock skew
+  ---
+  duration_ms: 0.16575
+  type: 'test'
+  ...
+# Subtest: RPC HTTP error fails before reading chain data
+ok 19 - RPC HTTP error fails before reading chain data
+  ---
+  duration_ms: 1.839835
+  type: 'test'
+  ...
+# Subtest: RPC network failure fails closed
+ok 20 - RPC network failure fails closed
+  ---
+  duration_ms: 0.249156
+  type: 'test'
+  ...
+# Subtest: RPC request abort reaches the transport
+ok 21 - RPC request abort reaches the transport
+  ---
+  duration_ms: 9.835178
+  type: 'test'
+  ...
+# Subtest: indexer rejects cyclic cursors, even nonconsecutive repeats
+ok 22 - indexer rejects cyclic cursors, even nonconsecutive repeats
+  ---
+  duration_ms: 1.569287
+  type: 'test'
+  ...
+# Subtest: indexer rejects capacity wider than uint64
+ok 23 - indexer rejects capacity wider than uint64
+  ---
+  duration_ms: 0.358491
+  type: 'test'
+  ...
+# Subtest: exact uint64 capacity remains precise
+ok 24 - exact uint64 capacity remains precise
+  ---
+  duration_ms: 0.412132
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 151.50736

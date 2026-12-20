@@ -1,3 +1,21 @@
+## v1.4.0 — Week 2 multi-device reliability (2026-12-20)
+
+- Local private QR pairing, same-origin validation and immediate hash scrubbing, including same-tab navigation.
+- Opt-in AES-GCM/PBKDF2 encrypted read-only invitation, local passphrase unlock on reload; no automatic activation.
+- Parallel per-link publishing, exponential retry delays, slower hidden-tab polling, 429 cooldown, immediate reconnect on online event, fixed expiry cleanup and bulk revocation.
+- Per-session authorized read/publish quotas; malformed/unexpected request fields rejected and UTF-8 byte limits enforced.
+- Existing Actions expanded with Node 22/24 Week 2 tests and a mandatory real local Redis Lua / Chromium fixture job with redacted report.
+- Fiber 0.10.1, 30-minute TTL, four-link limit and existing zero-channel recovery boundary retained.
+
+## v1.3.1 — Week 1 reliability (2026-12-20)
+
+- Add manual public-wallet refresh, fail-closed capacity timestamps and stale node metrics, responsive compact controls and keyboard pairing entry.
+- Reject out-of-range indexer capacities and cycling pagination cursors.
+- Bind deployment fingerprint to hosting and TypeScript build configuration and validate the expected CI attempt and origin.
+- Require root lockfile installs in CI; add offline, production wallet browser, and runtime regression gates.
+- Preserve the Fiber 0.10.1 pin and the zero-channel experimental recovery and SDK mutation restrictions.
+- Rebuild and test the existing private SDK preview against current source; no public SDK release or license change.
+
 ## v1.0.0 — Hosted testnet monitoring and safe browser smoke
 
 See [RELEASE_NOTES_V10.md](RELEASE_NOTES_V10.md). Adds public-address watch-only monitor, protected daily Vercel Cron, secret-protected redacted evidence logs, and GitHub-hosted Chromium test automation. The hosted full-cycle test deletes only its newly-created zero-channel disposable profile; it never handles funded channels or existing user storage.

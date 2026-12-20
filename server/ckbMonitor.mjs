@@ -75,6 +75,7 @@ export async function checkPublicTestnet({ call = rpc, maxPages = 10, address = 
   if (!output.synced) return output; // no confident balance while syncing.
   try {
     let cursor, total = 0n, cellCount = 0, complete = false;
+    const cursors = new Set();
     for (let page = 0; page < maxPages; page++) {
       const params = [{script:lock, script_type:'lock', script_search_mode:'exact', with_data:false}, 'asc', '0x64'];
       if (cursor) params.push(cursor);
@@ -82,12 +83,12 @@ export async function checkPublicTestnet({ call = rpc, maxPages = 10, address = 
       if (!Array.isArray(result?.objects) || result.objects.length > 100) throw Error('INDEXER_BAD_PAGE');
       for (const obj of result.objects) {
         const capacity = obj?.output?.capacity;
-        if (typeof capacity !== 'string' || !/^0x[0-9a-f]+$/i.test(capacity)) throw Error('INDEXER_BAD_CAPACITY');
+        if (typeof capacity !== 'string' || !/^0x[0-9a-f]{1,16}$/i.test(capacity)) throw Error('INDEXER_BAD_CAPACITY');
         total += BigInt(capacity); cellCount++;
       }
       if (result.objects.length < 100) { complete = true; break; }
-      if (!result.last_cursor || result.last_cursor === cursor) throw Error('INDEXER_CURSOR_STALLED');
-      cursor = result.last_cursor;
+      if (typeof result.last_cursor !== 'string' || !/^0x[0-9a-f]+$/i.test(result.last_cursor) || cursors.has(result.last_cursor)) throw Error('INDEXER_CURSOR_STALLED');
+      cursor = result.last_cursor; cursors.add(cursor);
     }
     output.indexerStatus = complete ? 'ok' : 'too-many-cells';
     output.complete = complete;

@@ -24,7 +24,7 @@ function valid() {
     }
   };
 }
-const opts={expectedFingerprint:'a'.repeat(64),expectedSha:'b'.repeat(40),expectedRunId:'12345',requireGitHub:true};
+const opts={expectedFingerprint:'a'.repeat(64),expectedSha:'b'.repeat(40),expectedRunId:'12345',expectedRunAttempt:1,expectedOrigin:'https://fiber-continuity.vercel.app',requireGitHub:true};
 test('accepts complete, source-pinned, negative-tested, zero-channel report',()=>{
   const x=verifyHostedArtifact(valid(),opts);
   assert.equal(x.status,'passed');
@@ -52,4 +52,16 @@ test('rejects missing negative controls, mismatched source, failed logs and fabr
   assert.throws(()=>verifyHostedArtifact(doc,opts),/clean full cycle/);
   doc=valid();doc.provenance.completedAt='2026-10-24T13:00:00.000Z';
   assert.throws(()=>verifyHostedArtifact(doc,opts),/interval/);
+});
+
+test('rejects mismatched run attempt and deployment origin',()=>{
+  assert.throws(()=>verifyHostedArtifact(valid(),{...opts,expectedRunAttempt:2}),/run attempt/);
+  assert.throws(()=>verifyHostedArtifact(valid(),{...opts,expectedOrigin:'https://other.example'}),/deployment origin/);
+  assert.equal(verifyHostedArtifact(valid(),{...opts,expectedRunAttempt:1,expectedOrigin:'https://fiber-continuity.vercel.app'}).status,'passed');
+});
+test('rejects zero-length execution window and array negative checks',()=>{
+  const a=valid();a.provenance.completedAt=a.provenance.startedAt;
+  assert.throws(()=>verifyHostedArtifact(a,opts),/interval/);
+  const b=valid();b.negativeChecks=Object.assign([],b.negativeChecks);
+  assert.throws(()=>verifyHostedArtifact(b,opts),/negative safety/);
 });

@@ -12,7 +12,7 @@ export interface TestnetObserverOptions {
 export declare function getRuntimeSupport(version: string): Readonly<{
     mode: "testnet-observation";
     recoveryEnabled: false;
-    reason: "Fiber JS 0.9.1 has no verified completed-writes shutdown barrier." | "This exact runtime artifact and storage contract have not been validated.";
+    reason: "Fiber JS 0.9.1 has no verified completed-writes shutdown barrier." | "The upgraded lab uses the upstream shutdown fix; independent real SDK recovery is not yet validated." | "This exact runtime artifact and storage contract have not been validated.";
 }>;
 /** Read-only inspection of a developer-owned Testnet provider. Never exports or mutates its database.
  * Host must independently establish that the provider is actually connected to Testnet.

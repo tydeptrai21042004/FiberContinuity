@@ -1,3 +1,5 @@
+> **Historical reference.** Historical evidence for application v1.3.0. For the current Week 1/2 result see [validation](SYNC_VALIDATION.md) and [Spark progress](SPARK_WEEK1_WEEK2.md).
+
 # Week 1 — FiberContinuity v1.3.0
 
 Date: 2026-12-18. Tested against the supplied FiberContinuity-main(5).zip plus this patch, using Node 24.24.0 and headless Chromium. This is first-party local evidence, not a GitHub Actions or Vercel production result.

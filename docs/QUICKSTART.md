@@ -1,13 +1,13 @@
 # Developer quickstart
 
-## Release status
+## Release status (application v1.4.0, SDK 1.1.0)
 This is an integration preview, not a verified real-Fiber recovery release. The SDK supports simulated backup, import, authentication, preflight, restore and verification; actual Testnet provider observation is read-only. No real database changes are enabled by the SDK.
 
 ## Independent installation
 From the repository root (Node 22 or 24):
 
 ```sh
-npm install --no-audit --no-fund
+npm ci --no-audit --no-fund
 npm run sdk:test
 npm run sdk:pack
 ```
@@ -44,7 +44,7 @@ npm run dev
 
 Or use `examples/react-fiber-dapp` with the same commands. In each, create/download the encrypted archive, simulate loss, validate the target, confirm restore and inspect the result. These examples depend on the tarball, not internal repository source. Run `npm run build` inside each to verify independent bundling.
 
-For the original experimental browser lab, from repository root `npm install && npm run dev`. Do not treat a successful simulated result or the 0.9.1 lab as a supported real recovery workflow.
+For the current experimental browser lab, from repository root run `npm ci && npm run dev`. Do not treat a successful simulated result, the historical 0.9.1 lab, or the current Fiber JS 0.10.1 bootstrap as a supported real recovery workflow.
 
 ## Unified verification
 

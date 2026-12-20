@@ -1,4 +1,21 @@
-# Architecture
+# Architecture (v1.4.0)
+
+## Wallet-view synchronization
+
+The read-only wallet workspace is separate from node backup and restore. The public wallet API validates CKB Testnet address/network and complete live-cell capacity. The source projects a minimal observation and uses Web Crypto to encrypt separate snapshots for each companion. The relay validates capability hashes and stores opaque ciphertext and expiry in Redis. The companion verifies AES-GCM authentication, session and monotonic sequence before showing fresh observations.
+
+```mermaid
+flowchart LR
+  A[Source wallet] -->|Read-only observation| B[CKB Testnet API]
+  A -->|Encrypted snapshot| C[Vercel sync API]
+  C --> D[(Redis relay)]
+  D -->|Ciphertext via API| E[Companion browser]
+  E --> F[Authenticated read-only view]
+  E --> G[Optional encrypted local invitation]
+  A --> H[Separate local recovery lab]
+```
+
+QR rendering is local. The encrypted companion bookmark is not a wallet backup; signing secrets and channel/database archives never enter the synchronization flow. See [security](SECURITY.md) and [multi-device setup](MULTI_DEVICE_SYNC.md).
 
 ## Goal
 
@@ -137,6 +154,6 @@ Every snapshot declares coverage for channels, payments, and invoices:
 
 For the deterministic demo all three record families are `full`. The current conservative `FiberJsAdapter` parses Fiber 0.9.x channel identity, nested `state_name`, and balances when present; channel coverage is `full` only when both balances are actually observable, otherwise it falls back to `metadata`. Payment/invoice history remains `unavailable` until a pinned upstream integration exposes those records explicitly.
 
-## Why no backend is required
+## Deployment boundary
 
-The reference workflow is local-first. Vercel hosts static assets only. A future cloud-backup provider should receive only client-side encrypted archives and remain an optional storage adapter rather than part of the recovery trust boundary.
+The deterministic recovery demo and archive workflow remain local-first. For actual public observations and companion sharing, Vercel serves API functions and uses optional server-side Redis. These services are outside the archive recovery trust boundary and receive no native database backup. Production has no in-memory relay fallback.

@@ -1,0 +1,74 @@
+{
+  "schema": "fiber-continuity-week2-verification-v1",
+  "app": "1.4.0",
+  "runtime": "0.10.1",
+  "sourceFingerprint": "dcf5d7038dc3c1364412b4df3a2dd6f37c2b25c57266493d0f613168a9007f2b",
+  "node": "v24.24.0",
+  "scope": "read-only sync, synthetic wallet fixtures and optional local Redis; no production Upstash or physical device attestation",
+  "startedAt": "2026-12-20T09:18:59.022Z",
+  "checks": [
+    {
+      "script": "runtime:verify",
+      "status": "passed",
+      "durationMs": 444
+    },
+    {
+      "script": "check",
+      "status": "passed",
+      "durationMs": 7566
+    },
+    {
+      "script": "test:hosted-api",
+      "status": "passed",
+      "durationMs": 300
+    },
+    {
+      "script": "test:week1",
+      "status": "passed",
+      "durationMs": 607
+    },
+    {
+      "script": "test:sync",
+      "status": "passed",
+      "durationMs": 3960
+    },
+    {
+      "script": "build",
+      "status": "passed",
+      "durationMs": 7613
+    },
+    {
+      "script": "sdk:test",
+      "status": "passed",
+      "durationMs": 4302
+    },
+    {
+      "script": "test:week2:browser",
+      "status": "passed",
+      "durationMs": 26950
+    },
+    {
+      "script": "test:wallet-browser",
+      "status": "passed",
+      "durationMs": 3878
+    },
+    {
+      "script": "test:runtime:package-browser",
+      "status": "passed",
+      "durationMs": 4647
+    },
+    {
+      "script": "test:sync:browser",
+      "status": "passed",
+      "durationMs": 24077
+    },
+    {
+      "script": "test:week2:redis",
+      "status": "passed",
+      "durationMs": 1447
+    }
+  ],
+  "fundedChannelRecoveryVerified": false,
+  "completedAt": "2026-12-20T09:20:24.813Z",
+  "verdict": "passed"
+}

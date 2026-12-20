@@ -1,53 +1,28 @@
-# Vercel deployment
+# Vercel deployment (v1.4.0)
 
-**Current instructions (v1.0):** Use [HOSTED_AUTOMATION_V10.md](HOSTED_AUTOMATION_V10.md). The project now includes three Vercel Functions and a daily cron schedule, in addition to the static Vite frontend. Production needs CRON_SECRET and EVIDENCE_INGEST_TOKEN; do not expose either under VITE_.
+## Build and runtime
 
----
+Import the repository into the existing Vercel project. Use the Vite framework, Node 22 or 24, install command `npm ci --no-audit --no-fund`, build command `npm run build` and output directory `dist`. The committed `vercel.json` includes rewrites, security headers and the daily cron schedule. Do not weaken COOP/COEP, CSP or TLS verification to work around runtime startup errors.
 
-## Historical v0.x deployment notes (superseded for hosted automation)
+The deterministic demo can run without credentials. Public CKB observation requires reachable Testnet RPC; multi-device sharing requires Redis.
 
-# Vercel deployment
+## Server-only variables
 
+| Variable | Purpose |
+| --- | --- |
+| `UPSTASH_REDIS_REST_URL` | Dedicated HTTPS Redis REST endpoint |
+| `UPSTASH_REDIS_REST_TOKEN` | Server REST credential |
+| `CRON_SECRET` | Authorizes daily public observation cron (min. 16 characters) |
+| `EVIDENCE_INGEST_TOKEN` | Authorizes optional redacted hosted evidence ingestion (min. 24 characters) |
 
-## Runtime
+Use Vercel environment settings and the corresponding GitHub Actions secret where evidence ingestion is enabled. Do not prefix secrets with `VITE_` or expose them in source, logs or screenshots. Configure the Actions variable `FIBER_CONTINUITY_URL` to the intended HTTPS deployment where necessary.
 
-The project targets **Node.js 24.x**. `package.json`, `.nvmrc`, `.node-version`, and GitHub Actions use the same major version so Vercel, CI, and local builds do not drift.
+## Deployment check
 
-FiberContinuity v0.3.1 remains a single static Vite application. The deterministic demo needs no API service, database, worker queue, auth server, or server-held secret.
+1. Apply the patch, review all changes and run local tests.
+2. Push the intended branch and deploy the exact checkout. Confirm application version v1.4.0.
+3. Test public capacity observation and the pairing workflow on the deployed site. Without Redis, link creation must fail explicitly; there is no production in-memory fallback.
+4. Trigger **FiberContinuity CI and Spark verification** after deployment. Inspect the Week 2 and hosted Testnet artifacts; the exact source fingerprint must match the deployed application.
+5. Review server quotas, firewall/rate controls and actual desktop/phone testing before sharing widely.
 
-## Deploy from GitHub
-
-1. Push the repository.
-2. In Vercel choose **Add New → Project**.
-3. Import the GitHub repository.
-4. Confirm framework: **Vite**.
-5. Build command: `npm run build`.
-6. Output directory: `dist`.
-7. Deploy.
-
-`vercel.json` commits the install/build/output settings and browser security headers.
-
-## Security headers
-
-The deployment includes:
-
-- COOP/COEP/CORP for cross-origin isolation;
-- `X-Content-Type-Options: nosniff`;
-- frame blocking;
-- strict referrer policy;
-- restrictive permissions policy; and
-- a CSP that permits local scripts/WASM, HTTPS/WSS network connections, and worker blobs while blocking object embedding and framing.
-
-If a future pinned Fiber runtime needs a narrower or different CSP capability, review it explicitly rather than removing the policy wholesale.
-
-## Environment variables
-
-Demo mode: **none**.
-
-Do not place private keys, seed phrases, recovery passwords, or signing material in `VITE_*` variables. Vite exposes those values to the browser bundle.
-
-## Browser Fiber development helper
-
-[`createFiberJsBrowserNode.ts`](../src/adapters/createFiberJsBrowserNode.ts) requires explicit secure-WebSocket (`/wss`) bootnodes and creates ephemeral keys. It is a development bootstrap helper, not a production wallet lifecycle.
-
-A production integration should inject an already-started reviewed Fiber/provider plus the exact native recovery hooks into `FiberJsAdapter`.
+See [verification](HOW_TO_VERIFY.md) and [multi-device continuity](MULTI_DEVICE_SYNC.md). The older hosted-automation document describes its own historical runtime.

@@ -1,3 +1,5 @@
+> **Historical reference.** Historical v1.0 hosted-automation reference; runtime and workflow details describe that release. Current instructions: [Vercel deployment](VERCEL_DEPLOY.md) and [verification](HOW_TO_VERIFY.md).
+
 # FiberContinuity v1.0 — hosted monitoring & safe browser evidence
 
 **Scope:** CKB Pudge testnet only. Public, watch-only address:

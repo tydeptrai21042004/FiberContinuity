@@ -21,6 +21,8 @@ export function verifyHostedArtifact(document, options = {}) {
   const { expectedFingerprint = sourceFingerprint(),
     expectedSha = process.env.GITHUB_SHA || null,
     expectedRunId = process.env.GITHUB_RUN_ID || null,
+    expectedRunAttempt = process.env.GITHUB_RUN_ATTEMPT ? Number(process.env.GITHUB_RUN_ATTEMPT) : null,
+    expectedOrigin = process.env.FIBER_CONTINUITY_URL?.replace(/\/$/, '') || null,
     requireGitHub = false,
   } = options;
   if (!document || typeof document !== 'object' || Array.isArray(document)) fail('Not a JSON object');
@@ -36,7 +38,7 @@ export function verifyHostedArtifact(document, options = {}) {
       document.checks.fundedChannelRecoveryVerified !== false ||
       positive.some((key) => document.checks[key] !== true))
     fail('A required real browser milestone is missing or invalid');
-  if (!document.negativeChecks || typeof document.negativeChecks !== 'object' ||
+  if (!document.negativeChecks || typeof document.negativeChecks !== 'object' || Array.isArray(document.negativeChecks) ||
       negatives.some((key) => document.negativeChecks[key] !== true))
     fail('A required negative safety control is missing or invalid');
   const provenance = document.provenance;
@@ -47,13 +49,15 @@ export function verifyHostedArtifact(document, options = {}) {
   if (!/^[a-f0-9-]{32,40}$/i.test(provenance.browserRunId || ''))
     fail('No distinct browser execution identifier');
   if (provenance.browserRunId === document.runId) fail('Runner/browser identity must be distinct');
+  if (expectedOrigin && provenance.siteOrigin !== expectedOrigin) fail('Wrong deployment origin');
   if (!/^https:\/\/[a-z0-9.-]+$/i.test(provenance.siteOrigin || '')) fail('Invalid deployment origin');
   const started = Date.parse(provenance.startedAt);
   const ended = Date.parse(provenance.completedAt);
-  if (!Number.isFinite(started) || !Number.isFinite(ended) || ended < started || ended - started > 30 * 60_000)
+  if (!Number.isFinite(started) || !Number.isFinite(ended) || ended <= started || ended - started > 30 * 60_000)
     fail('Invalid or excessive observation interval');
   if (expectedSha && provenance.gitCommit !== expectedSha) fail('Wrong GitHub source SHA');
   if (expectedRunId && provenance.githubRunId !== expectedRunId) fail('Wrong GitHub run ID');
+  if (expectedRunAttempt !== null && provenance.githubRunAttempt !== expectedRunAttempt) fail('Wrong GitHub run attempt');
   if (requireGitHub) {
     if (!/^[a-f0-9]{40}$/.test(provenance.gitCommit || '') ||
         !/^\d{1,20}$/.test(provenance.githubRunId || '') ||

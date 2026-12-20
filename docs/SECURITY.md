@@ -1,8 +1,8 @@
-# Security model
+# Security model (v1.4.0)
 
 FiberContinuity handles recovery material. The code therefore defaults to refusing ambiguous destructive actions rather than interpreting ambiguity as success.
 
-## v0.3.1 invariants
+## Recovery archive invariants
 
 1. Native backup bytes and the pre-recovery snapshot are encrypted together before export.
 2. Node/channel/payment/invoice metadata is not present in the public v2 archive header.
@@ -77,3 +77,13 @@ FiberContinuity does not protect against:
 ## Production requirement
 
 Before real funds are used: pin the exact Fiber release, verify supported backup/migration semantics with upstream, audit the adapter/native hooks, provide an explicit destructive-target policy, exercise reconnect/reconciliation behavior, and run the fault matrix against the exact browser/provider environment.
+
+## Read-only synchronization
+
+The synchronization envelope uses AES-GCM with a random 96-bit IV, session ID and sequence in authenticated data. Each link has separate random read and write capabilities and an encryption key. Redis stores capability hashes, opaque ciphertext and expiry, not raw wallet keys. The relay authorizes read and write independently; Lua scripts enforce monotonic writes, quotas, revocation and fixed TTL. A compromised relay can withhold/replay data or observe traffic metadata; a shared encryption key is not a signed publisher identity. Replay protection is scoped to a live companion session; an encrypted bookmark does not persist a latest-sequence watermark across reload.
+
+The optional local companion bookmark uses PBKDF2-HMAC-SHA256 with 600,000 iterations, random salt and AES-256-GCM, with origin and expiry bound as authenticated data. This differs from the recovery archive KDF (310,000 iterations). It stores only an encrypted read invitation in localStorage and requires explicit unlock. A weak passphrase can be guessed offline. Same-origin malicious code, compromised devices and captured bearer invitations remain outside this protection.
+
+QR generation and rendering are local; no third-party QR service is contacted. Anyone with the complete invitation can read until expiry/revocation. The primary remains in memory and must stay open; no primary failover is supported. No wallet private keys, database backups, channel state, payments or signing permissions are transmitted. Rate limits apply to authorized per-session read/publish traffic and global creation; they do not constitute comprehensive DDoS protection.
+
+See [Week 2](WEEK2_V140.md) for precise limits and [validation](SYNC_VALIDATION.md) for the evidence boundary.

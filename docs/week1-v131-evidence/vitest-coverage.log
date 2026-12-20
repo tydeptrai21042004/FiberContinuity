@@ -1,0 +1,154 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> fiber-continuity@1.3.1 test:coverage
+> vitest run --coverage
+
+
+ RUN  v3.2.7 /workspace/scratch/287399d00499/work/FiberContinuity-main
+      Coverage enabled with v8
+
+ ✓ tests/evidence-integrity.test.ts (2 tests) 14ms
+ ✓ tests/reviewer-41-blocked-request.test.ts (1 test) 61ms
+ ✓ tests/browser-fiber-config.test.ts (3 tests) 40ms
+ ✓ tests/cold-recovery-journal.test.ts (4 tests) 9ms
+ ✓ tests/cold-recovery.test.ts (5 tests) 336ms
+ ✓ tests/production-hardening.test.ts (10 tests) 29ms
+ ✓ tests/cold-backup-validation.test.ts (6 tests) 24ms
+ ✓ tests/archive.test.ts (8 tests) 758ms
+ ✓ tests/cold-export-stability.test.ts (4 tests) 822ms
+   ✓ bounded fail-closed cold snapshot stabilization > rejects five differing snapshots, never creating an archive  609ms
+ ✓ tests/fiber091-storage-contract.test.ts (3 tests) 5ms
+ ✓ tests/verify.test.ts (4 tests) 20ms
+ ✓ tests/indexeddb-cold-export-stage.test.ts (6 tests) 35ms
+ ✓ tests/testnet-readiness.test.ts (4 tests) 41ms
+ ✓ tests/cold-preflight-nonmutating.test.ts (4 tests) 18ms
+ ✓ tests/fiber-js-adapter.test.ts (6 tests) 14ms
+ ✓ tests/compatibility.test.ts (4 tests) 5ms
+ ✓ tests/fiber-database-name.test.ts (12 tests) 10ms
+ ✓ tests/hosted-failure-category.test.ts (7 tests) 8ms
+ ✓ tests/fiber0101-storage-contract.test.ts (3 tests) 5ms
+ ✓ tests/browser-config.test.ts (2 tests) 6ms
+ ✓ tests/hardening.test.ts (13 tests) 1827ms
+   ✓ transaction quarantine > quarantines after an incorrect successful restore and blocks further operations  356ms
+ ✓ tests/recovery.test.ts (11 tests) 2222ms
+   ✓ continuity flow > recovers the demo session after simulated local loss  339ms
+   ✓ recovery edge-case guards > demonstrates fail-closed reviewer scenarios  497ms
+
+ Test Files  22 passed (22)
+      Tests  122 passed (122)
+   Start at  16:08:47
+   Duration  3.69s (transform 1.44s, setup 0ms, collect 2.77s, tests 6.31s, environment 7ms, prepare 3.09s)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   24.68 |    75.54 |   65.06 |   24.68 |                   
+ api               |       0 |        0 |       0 |       0 |                   
+  cron-watch.mjs   |       0 |        0 |       0 |       0 | 1-22              
+  evidence.mjs     |       0 |        0 |       0 |       0 | 1-78              
+  sync.mjs         |       0 |        0 |       0 |       0 | 1-13              
+  ...t-observe.mjs |       0 |        0 |       0 |       0 | 1-15              
+  watch-status.mjs |       0 |        0 |       0 |       0 | 1-9               
+ consumer-tests    |       0 |        0 |       0 |       0 |                   
+  types.ts         |       0 |        0 |       0 |       0 | 1-7               
+ ...act-fiber-dapp |       0 |      100 |     100 |       0 |                   
+  main.tsx         |       0 |      100 |     100 |       0 | 2-8               
+ ...lla-typescript |       0 |        0 |       0 |       0 |                   
+  main.ts          |       0 |        0 |       0 |       0 | 1-17              
+ .../dist/adapters |       0 |    33.33 |   33.33 |       0 |                   
+  ...berAdapter.js |       0 |        0 |       0 |       0 | 1-120             
+  FiberAdapter.js  |       0 |        0 |       0 |       0 |                   
+  ...rJsAdapter.js |       0 |        0 |       0 |       0 | 1-221             
+ ...-sdk/dist/core |       0 |       10 |      10 |       0 |                   
+  archive.js       |       0 |        0 |       0 |       0 | 1-251             
+  compatibility.js |       0 |        0 |       0 |       0 | 1-48              
+  continuity.js    |       0 |        0 |       0 |       0 | 1-352             
+  crypto.js        |       0 |        0 |       0 |       0 | 1-67              
+  encoding.js      |       0 |        0 |       0 |       0 | 1-41              
+  errors.js        |       0 |        0 |       0 |       0 | 1-15              
+  operation.js     |       0 |        0 |       0 |       0 | 1-95              
+  ...tReadiness.js |       0 |        0 |       0 |       0 | 1-102             
+  types.js         |       0 |        0 |       0 |       0 |                   
+  verify.js        |       0 |        0 |       0 |       0 | 1-131             
+ ...r-sdk/dist/sdk |       0 |        0 |       0 |       0 |                   
+  fiber-wasm.js    |       0 |        0 |       0 |       0 | 1-26              
+  index.js         |       0 |        0 |       0 |       0 | 1-54              
+ ...wser-sdk/react |       0 |        0 |       0 |       0 |                   
+  index.js         |       0 |        0 |       0 |       0 | 1-46              
+ scripts           |       0 |     5.55 |    5.55 |       0 |                   
+  build-sdk.mjs    |       0 |        0 |       0 |       0 | 1-24              
+  ...stnet-rpc.mjs |       0 |        0 |       0 |       0 | 1-16              
+  ...c-fixture.mjs |       0 |        0 |       0 |       0 | 1-14              
+  ...d-browser.mjs |       0 |        0 |       0 |       0 | 1-209             
+  ...erprint.d.mts |       0 |        0 |       0 |       0 |                   
+  ...ngerprint.mjs |       0 |        0 |       0 |       0 | 1-28              
+  ...st-server.mjs |       0 |        0 |       0 |       0 | 1-29              
+  ...e-browser.mjs |       0 |        0 |       0 |       0 | 1-64              
+  ...e-browser.mjs |       0 |        0 |       0 |       0 | 1-28              
+  ...k-browser.mjs |       0 |        0 |       0 |       0 | 1-73              
+  ...-consumer.mjs |       0 |        0 |       0 |       0 | 1-22              
+  ...c-browser.mjs |       0 |        0 |       0 |       0 | 1-23              
+  test-sync.mjs    |       0 |        0 |       0 |       0 | 1-12              
+  ...n-browser.mjs |       0 |        0 |       0 |       0 | 1-67              
+  ...-evidence.mjs |       0 |        0 |       0 |       0 | 1-31              
+  ...-artifact.mjs |       0 |        0 |       0 |       0 | 1-92              
+  ...y-runtime.mjs |       0 |        0 |       0 |       0 | 1-21              
+  verify-week1.mjs |       0 |        0 |       0 |       0 | 1-20              
+ server            |       0 |        0 |       0 |       0 |                   
+  ckbMonitor.mjs   |       0 |        0 |       0 |       0 | 1-101             
+  syncRelay.mjs    |       0 |        0 |       0 |       0 | 1-58              
+ src               |       0 |        0 |       0 |       0 |                   
+  App.tsx          |       0 |        0 |       0 |       0 | 1-589             
+  main.tsx         |       0 |        0 |       0 |       0 | 1-10              
+ src/adapters      |   53.87 |    75.54 |   71.59 |   53.87 |                   
+  ...berAdapter.ts |   94.11 |    85.18 |     100 |   94.11 | ...4-85,97-98,100 
+  ...geContract.ts |     100 |       60 |     100 |     100 | 14-15             
+  ...geContract.ts |     100 |      100 |     100 |     100 |                   
+  FiberAdapter.ts  |       0 |        0 |       0 |       0 |                   
+  ...rJsAdapter.ts |   69.15 |    82.24 |      50 |   69.15 | ...61-281,284-288 
+  ...bColdStore.ts |   66.99 |    66.66 |   76.47 |   66.99 | ...14-415,437-489 
+  ...estnetHost.ts |       0 |      100 |     100 |       0 | 10-380            
+  ...iberConfig.ts |     100 |      100 |     100 |     100 |                   
+  ...rowserNode.ts |      80 |    44.44 |     100 |      80 | 36-40,61-62       
+  ...bColdHooks.ts |   60.49 |    95.65 |   45.45 |   60.49 | ...03-116,118-121 
+ src/browser       |       0 |      100 |     100 |       0 |                   
+  files.ts         |       0 |      100 |     100 |       0 | 2-22              
+ src/components    |       0 |    61.53 |   61.53 |       0 |                   
+  ...ivePicker.tsx |       0 |        0 |       0 |       0 | 1-42              
+  ...tatusCard.tsx |       0 |      100 |     100 |       0 | 2-59              
+  ...torageLab.tsx |       0 |        0 |       0 |       0 | 1-91              
+  FlowStepper.tsx  |       0 |      100 |     100 |       0 | 7-18              
+  HealthReport.tsx |       0 |      100 |     100 |       0 | 2-38              
+  ...ionBanner.tsx |       0 |      100 |     100 |       0 | 7-18              
+  ...wordField.tsx |       0 |        0 |       0 |       0 | 1-35              
+  ...estnetLab.tsx |       0 |        0 |       0 |       0 | 1-601             
+  ...yProgress.tsx |       0 |      100 |     100 |       0 | 3-32              
+  ...irmDialog.tsx |       0 |        0 |       0 |       0 | 1-53              
+  SnapshotCard.tsx |       0 |      100 |     100 |       0 | 3-29              
+  ...omparison.tsx |       0 |      100 |     100 |       0 | 2-55              
+  StatusPill.tsx   |       0 |      100 |     100 |       0 | 3-5               
+ src/core          |   82.91 |    82.12 |   88.29 |   82.91 |                   
+  archive.ts       |   81.25 |    66.99 |    92.3 |   81.25 | ...56-257,262-274 
+  ...eryJournal.ts |   97.33 |    95.23 |     100 |   97.33 | 91-92             
+  compatibility.ts |     100 |      100 |     100 |     100 |                   
+  continuity.ts    |   78.08 |    85.61 |   88.46 |   78.08 | ...52-253,346-349 
+  crypto.ts        |    93.1 |    78.57 |     100 |    93.1 | 9-10,48-49,82-83  
+  encoding.ts      |   94.28 |    73.33 |     100 |   94.28 | 28-29             
+  errors.ts        |     100 |      100 |     100 |     100 |                   
+  ...reCategory.ts |     100 |    81.08 |     100 |     100 | ...19-20,46-47,50 
+  operation.ts     |    52.5 |      100 |      50 |    52.5 | ...52,54-60,63-70 
+  ...ewEvidence.ts |   95.74 |       75 |     100 |   95.74 | 30-31             
+  ...tReadiness.ts |   58.22 |    78.57 |      50 |   58.22 | 58-59,77-109      
+  types.ts         |       0 |        0 |       0 |       0 |                   
+  verify.ts        |   95.96 |    81.42 |     100 |   95.96 | 34-35,38,70-71    
+ src/sdk           |   16.92 |       25 |   33.33 |   16.92 |                   
+  fiber-wasm.ts    |      50 |    33.33 |      50 |      50 | 16,25-34          
+  index.ts         |       0 |        0 |       0 |       0 | 1-64              
+ src/sync          |       0 |      100 |     100 |       0 |                   
+  protocol.ts      |       0 |      100 |     100 |       0 | 12-39             
+ src/wallet        |       0 |    33.33 |   33.33 |       0 |                   
+  ...Workspace.tsx |       0 |        0 |       0 |       0 | 1-4               
+  observation.ts   |       0 |      100 |     100 |       0 | 2-20              
+  workspace.ts     |       0 |        0 |       0 |       0 | 1-67              
+-------------------|---------|----------|---------|---------|-------------------

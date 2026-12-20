@@ -1,24 +1,26 @@
-# Release acceptance — Spark committee
+# Release acceptance — Week 1 and Week 2
 
-Use this checklist for review. A preview release is not the final real-runtime deliverable.
+As of 20 December 2026, v1.4.0 local implementation and automated checks are available. This is not an official committee acceptance or production-wallet certification.
 
-| Requirement | Evidence | Current status |
+| Requirement | Evidence | Status |
 | --- | --- | --- |
-| Installable SDK and typed public API | `npm run sdk:test`, package artifact | Local package tests passed |
-| Independent developer examples | TypeScript and React builds; `npm run sdk:test:browser` | Local builds and synthetic Chromium examples passed; CI/deployment rerun pending |
-| Technical integration guide and pitfalls | `docs/INTEGRATION_GUIDE.md`, `docs/TECHNICAL_PITFALLS.md`, `docs/QUICKSTART.md` | Present; maintainer review pending |
-| Compatible Fiber runtime | Exact upstream revision, JS/WASM hashes, dependency lock, schema tests, documented writer-quiescence guarantee | Exact artifact, source schema and local disposable real Testnet full cycle passed; hosted rerun and independent lifecycle acceptance pending |
-| Real zero-channel cold backup and restoration | Separate consumer app, independently isolated profiles, verified shutdown, byte readback, restarted public node identity | Not established; SDK blocks real writes |
-| Real negative-path tests | Wrong password, tampering, occupied target, incompatible runtime/network, concurrent writer, interrupted restore and unknown observations | Four real disposable-browser negative controls passed; additional independent cases pending |
-| Open-source release | Owner-approved license, versioned release, clean checkout instructions | License confirmation pending |
+| Wallet UI, refresh, stale-data controls | 11 browser checkpoints across 320/390/768/1280 px | Local pass |
+| Exact Fiber 0.10.1 artifact and storage guard | Runtime identity, package bootstrap, existing guard regressions | Local pass |
+| Encrypted link/QR and read-only roles | Week 2 crypto and browser checks | Local pass |
+| Expiry, revocation, retry and reload | Week 2 regression and browser fixtures | Local pass |
+| Relay Lua atomicity and authorized quotas | Real local Redis 6.2.14 integration | Local pass |
+| Installable SDK preview | Independent installed consumer, 3 cases and declarations | Local pass |
+| Existing GitHub Actions integration | Node 22/24 gates, mandatory Week 2 Redis/Chromium job | Workflow source configured; hosted run pending |
+| Exact v1.4.0 Vercel deployment | New hosted artifact and source fingerprint | Pending |
+| Physical desktop/phone and production Upstash | Real observation, pairing, reconnect, expiry, revocation | Pending |
+| Fresh actual zero-channel Testnet recovery | Exact deployed runtime, isolated profile, negative controls, byte readback/restart | Pending |
+| Independent real SDK recovery, public release | Verified upstream lifecycle/consumer evidence, approved license | Blocked / pending |
 
-Before enabling a real recovery adapter, require the upstream shutdown fix in
-the exact tested browser artifact, review its database contract, establish
-exclusive access and a verified storage lifecycle, and run real acceptance
-tests in a disposable zero-channel environment. Preserve negative and
-inconclusive outcomes. Never use production wallets or funded channels.
-A hosted lab result alone cannot substitute for a real SDK consumer test.
+Maintainer checklist:
+- [x] Local 12/12 command-step verification, 217 automated cases, 34 browser checkpoints.
+- [ ] Push reviewed source and deploy exact checkout.
+- [ ] Collect genuine hosted Week 2 and Testnet evidence.
+- [ ] Conduct physical device walkthrough with live server storage.
+- [ ] Request committee review.
 
-CI publishes only the package and allowlisted redacted evidence. Do not upload
-archives, browser profiles, credentials or raw databases. External developer
-feedback and committee approval are distinct from test results.
+Keep SDK real mutation disabled until independent lifecycle evidence is adequate. The historical local v1.3.0 full-cycle result is not proof for v1.4.0. Never claim funded-channel safety from a zero-channel experiment.

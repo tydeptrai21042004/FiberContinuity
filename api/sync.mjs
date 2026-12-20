@@ -6,8 +6,10 @@ export default async function handler(req,res) {
   // No cross-origin browser calls. Origin is checked against the deployed host.
   const origin=req.headers.origin;
   if(origin && origin!==`https://${req.headers.host}` && !(process.env.NODE_ENV!=='production' && origin===`http://${req.headers.host}`))return res.status(403).json({error:'Origin rejected'});
-  if(!String(req.headers['content-type']||'').startsWith('application/json'))return res.status(415).json({error:'JSON required'});
+  if(String(req.headers['content-type']||'').split(';')[0].trim().toLowerCase()!=='application/json')return res.status(415).json({error:'JSON required'});
   if(Number(req.headers['content-length']||0)>32768)return res.status(413).json({error:'Request too large'});
-  try {const result=await handleRelay(typeof req.body==='string'?JSON.parse(req.body):req.body,redisStore());return res.status(result.status).json(result.body);}
+  let input;try{input=typeof req.body==='string'?JSON.parse(req.body):req.body;}catch{return res.status(400).json({error:'Invalid JSON'});}
+  if(!input||typeof input!=='object'||Array.isArray(input))return res.status(400).json({error:'Invalid request'});
+  try {const result=await handleRelay(input,redisStore());if(result.status===429)res.setHeader('Retry-After','60');return res.status(result.status).json(result.body);}
   catch {return res.status(503).json({error:'Synchronization relay unavailable or not configured'});}
 }

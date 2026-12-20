@@ -1,3 +1,5 @@
+> **Historical reference.** Historical proposal draft with original budget and scope. It is not the current acceptance report or an updated funding agreement. See [Week 1/2 progress](SPARK_WEEK1_WEEK2.md).
+
 # Spark Program | FiberContinuity — Cross-Device Fiber Wallet Continuity, Backup and Recovery
 
 ## Overview and problem

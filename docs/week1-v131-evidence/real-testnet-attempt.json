@@ -1,0 +1,32 @@
+{
+  "runtime": "0.10.1",
+  "sourceFingerprint": "4fc72268823fb098f50a1c31b65084238cde162817c932892e0648eceb319543",
+  "scope": "local-production-preview-disposable-testnet",
+  "startedAt": "2026-12-20T09:07:08.904Z",
+  "verdict": "incomplete",
+  "checks": {
+    "browserReady": true,
+    "testnetVerified": false,
+    "actualWasmNodeStarted": false,
+    "zeroChannelsObserved": false,
+    "workersStopped": false,
+    "encryptedColdBackup": false,
+    "archiveRoundtrip": false,
+    "stoppedDatabaseReadback": false,
+    "disposableProfileDeleted": false,
+    "wholeProfileRestored": false,
+    "zeroChannelRestartVerified": false,
+    "fundedChannelRecoveryVerified": false
+  },
+  "negativeChecks": {
+    "wrongPasswordRejected": false,
+    "tamperedArchiveRejected": false,
+    "occupiedRestoreRejected": false,
+    "interruptedRestartBlocked": false
+  },
+  "failure": "REAL_TESTNET_INCOMPLETE",
+  "walletResponsive": true,
+  "browserFailurePhase": "ckb-rpc-preflight",
+  "browserFailureCategory": "CKB_RPC_CONNECTIVITY",
+  "completedAt": "2026-12-20T09:07:10.850Z"
+}

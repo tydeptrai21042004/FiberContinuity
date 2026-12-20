@@ -1,35 +1,55 @@
-# Wallet continuity preview: deployment and testing
+# Wallet and multi-device continuity
 
-## Scope
-The default dashboard is now a user-facing wallet view, not a recovery lab. It watches a public full-format CKB Testnet address through a fixed, chain-verified RPC, and can display a separately observed Fiber WASM node's identifier, running status and available record counts. The public CKB address is NOT proven to belong to the observed Fiber node. Neither source grants signing rights. The original recovery lab, synthetic recovery and SDK remain unchanged in scope; the application runtime is now pinned to Fiber JS 0.10.1; see [Week 1 verification](WEEK1_VERIFICATION.md). Do not use mainnet keys or funded channels.
+Application v1.4.0. Testnet, read-only. See [security](SECURITY.md) for the trust model.
 
-## Deploy
-1. Merge the changed files into the project and push to GitHub; use the existing Vercel project, Node 22+, Vite framework and build command `npm run build`.
-2. Create an Upstash Redis database (choose a region and plan according to your usage). In Vercel Project Settings → Environment Variables set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` to the server REST credentials. Never use a `VITE_` prefix. Redeploy. The app has no new npm dependencies. Existing optional evidence configuration stays unchanged.
-3. Open the HTTPS deployment. Without Redis configured, public wallet observation and existing recovery tools still work when their dependencies are available, but link creation fails explicitly. There is no production in-memory fallback. For local full-stack development use the Vercel development environment with those server credentials; the plain Vite dev server alone does not run the Vercel API routes.
-4. Set appropriate Vercel firewall/rate limits for public `/api/sync` and `/api/wallet-observe` routes before sharing widely. The relay already limits session creation globally and enforces a bounded payload and 30-minute lifetime; this is not comprehensive abuse protection. Every active link produces polling/Redis requests; monitor quotas and cost. Use a dedicated Redis instance/namespace and do not expose credentials in client code or logs.
+## Setup
 
-## Committee walkthrough (actual deployment)
-- Open the dashboard on computer. Select **Use public test address** (the preconfigured public address) or enter another valid full-format Testnet address and select Watch. Wait for a successful RPC observation; unavailable/partial results remain unknown, not zero. Capacity is live-cell capacity, not a spendable balance.
-- Create a private link labelled Phone. Use Copy private link or Show link and share it through a private channel. Open it on the phone, select Connect device. The link secret is in the URL fragment; it is stripped from the address bar on load. It is a bearer capability, not a one-time QR or proof of unique device identity.
-- Create a separate link for a third device. Both companions receive encrypted full wallet-view snapshots. Companion read-only mode disables recovery navigation in this UI. No node or keys are copied to companions.
-- Keep the source page open. Source polls CKB every 15 seconds, publishes approximately every 4 seconds; companions poll every 2.5 seconds. Actual time depends on RPC, network, browser throttling and Redis latency. The UI marks stale/unavailable data rather than showing it as live. Background mobile tabs may suspend.
-- Disconnect and reconnect a companion's network. Verify its status and latest valid snapshot. Revoke Phone on the source and verify that link stops working without revoking the third device. Links expire after 30 minutes and there are at most four per source tab. Reloading the primary loses its in-memory control credentials; its old links then stop receiving updates and expire. Previously viewed data cannot be remotely erased. Reloading a companion requires the link again.
-- Optional actual Fiber observation: use the existing **Real Fiber testnet** lab to start a dedicated zero-channel, unfunded node. Generate and securely save the two testnet secrets using the existing workflow, never share them. Return to Wallet & devices. The lab stays mounted and, while the wallet is visible, polls read-only node metadata roughly every 10 seconds using its operation mutex. Observe the separate node card and share it. Explicitly stop the node in the lab when finished. This is an observation test, not recovery or proof that the CKB address belongs to the node.
+Deploy the application according to [Vercel deployment](VERCEL_DEPLOY.md). Wallet observation and synchronization use different APIs. Synchronization requires server-side Upstash Redis credentials, but the deterministic local fixture does not. Never place server credentials in `VITE_*` variables.
 
-## Architecture and limitations
-`src/sync/protocol.ts` implements browser Web Crypto AES-256-GCM with a fresh 96-bit IV, explicit data projection, session ID and sequence authenticated as AAD. Each link gets independent random 256-bit read and write capabilities and a separate 256-bit encryption key. The encryption key and read capability are in the invitation fragment; only the read/write credentials needed for API calls are sent in request bodies. Redis stores hashes of those credentials, the latest opaque ciphertext, sequence and expiry. Atomic Lua scripts prevent sequence rollback and recreate-after-revocation races. A companion's read capability cannot write or revoke. A leaked complete invitation enables anyone to read that link until it expires or is revoked. This is not an authenticated ECDH/QR pairing protocol, device attestation or a signed publisher protocol. Holders of a shared encryption key can fabricate encrypted content; publisher write authority is enforced by the relay. Replay cursor protection is per live companion session, not durable across reload. The relay can deny service, withhold/replay data, and observe traffic metadata. The observation API receives the public CKB address explicitly; it does not receive keys or recovery data. Trust the deployed app and its dependencies; no independent security audit has been conducted.
+## Share a wallet view
 
-No hot IndexedDB replication, automatic failover, dual active nodes, payments, true cross-device private-key wallet migration, or funded recovery are implemented. No new archive or wallet seed is transmitted. The same existing recovery restrictions remain. The application release is 1.3.0; installable SDK 1.1.0 is preserved, not reissued with sync APIs. Developer-facing sync protocol is in source; a separately versioned SDK release can follow validation.
+1. On the source device, open **Wallet & devices**. Select **Use public test address**, or enter a valid lowercase full-format CKB Testnet address and select **Watch**. A complete observation displays live-cell capacity, not a spendable balance.
+2. Enter a label such as Phone and select **Create link**. Copy the private link or select **Show QR**. Scan privately with the intended device; the QR is generated locally.
+3. On the companion, open the link or paste it in the invitation field. Select **Connect device**. The application removes the URL fragment immediately; use the same wallet deployment on both devices.
+4. Keep the source page open. The companion view is read-only; node activation and recovery navigation are disabled.
+5. Repeat with a separate labelled link for each companion (at most four per source tab).
 
-## Test commands
+A separately observed Fiber node may appear in the metadata card. Its identity is not proved to belong to the watched CKB address. Do not start real nodes with funded channels for this walkthrough.
+
+## Reconnection and local bookmark
+
+- On network interruption, the companion hides stale data and retries with bounded backoff. **Retry connection now** is available unless the HTTP 429 cooldown is active.
+- Optional: expand **Remember this companion on this browser**, enter a unique local passphrase of 12–128 characters and select **Save encrypted link**. After reload, enter that passphrase and select **Unlock saved link**. The bookmark contains an encrypted read invitation, not the writer token or wallet keys.
+- **Forget saved link** removes the bookmark; **Disconnect** also clears the local observation and bookmark. To stop future reads on every recipient, revoke the link on the source.
+- The source keeps its writer credentials in memory. Reloading the source requires creating new links; encrypted companion storage is not primary failover.
+
+## Expiry and revocation
+
+Each link expires 30 minutes after creation; publishing cannot renew it. The source may revoke one link or all links. A failed bulk revoke preserves links that need retry. Previously viewed data cannot be erased remotely. A leaked bearer link permits read access until expiry/revocation, so never share it publicly.
+
+## Polling and relay limits
+
+| Operation | Behavior |
+| --- | --- |
+| Public observation | Roughly every 15 seconds; manual refresh available |
+| Source publish | Roughly every 4 seconds per link; independent concurrent requests |
+| Companion poll | 2.5 seconds visible, 10 seconds hidden |
+| Failed requests | Bounded exponential backoff up to 30 seconds |
+| HTTP 429 | 60-second cooldown |
+| Authorized quota | 60 reads and 60 publishes per link per minute |
+| Create quota | 120 requests/minute globally |
+
+Timing depends on the browser, RPC, network and storage latency; background tabs may suspend. Rate controls are not comprehensive denial-of-service protection. Monitor provider usage and quotas.
+
+## Reviewer reproduction
+
 ```bash
-npm install --no-audit --no-fund
-npm run test:hosted-api
-npm run test:sync
-npx playwright install --with-deps chromium
-npm run test:sync:browser
-npm run check
-npm run build
+npm ci --no-audit --no-fund
+npm run demo:sync
+npm run test:week2
+npm run test:week2:browser
+# With a disposable local Redis service:
+npm run test:week2:redis
 ```
-The standalone browser fixture uses the actual new wallet UI, protocol and local HTTP relay with deterministic RPC responses. It does not exercise the React integration or live Redis/Fiber runtime. The browser suite is explicitly executed in the Spark CI workflow. Run `npm run demo:sync` to try the fixture locally at http://127.0.0.1:4175 using two independent browser contexts. Production never returns fixture balance data.
+
+Install Chromium first with `npx playwright install chromium`. Local fixture output is synthetic and never returned by production. Real Redis tests execute the production Lua commands through a local test bridge; they do not connect to live Upstash. For production acceptance, repeat the pairing, live observation, outage, reconnect, individual/bulk revocation and expiry workflow on actual desktop/phone devices and record only redacted evidence.

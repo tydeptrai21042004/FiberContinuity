@@ -6,7 +6,9 @@ export function getRuntimeSupport(version) {
     return Object.freeze({ mode: 'testnet-observation', recoveryEnabled: false,
         reason: version === '0.9.1'
             ? 'Fiber JS 0.9.1 has no verified completed-writes shutdown barrier.'
-            : 'This exact runtime artifact and storage contract have not been validated.' });
+            : version === '0.10.1'
+                ? 'The upgraded lab uses the upstream shutdown fix; independent real SDK recovery is not yet validated.'
+                : 'This exact runtime artifact and storage contract have not been validated.' });
 }
 /** Read-only inspection of a developer-owned Testnet provider. Never exports or mutates its database.
  * Host must independently establish that the provider is actually connected to Testnet.

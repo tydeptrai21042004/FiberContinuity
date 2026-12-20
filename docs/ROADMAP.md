@@ -1,53 +1,12 @@
-# Roadmap
+# Spark Program roadmap
 
-## v0.3 — reviewer-ready hardened reference implementation (current)
+Current application: v1.4.0. This roadmap separates implementation, local validation and committee acceptance.
 
-- private authenticated archive v2
-- AAD-bound public header
-- strict runtime archive/base64/record validation and browser-oriented size guardrails
-- fail-closed semantic-version policy
-- destructive-target protection including stale same-identity state and incomplete-visibility empty targets
-- consistent-checkpoint interface plus fallback consistency detection
-- rollback checkpoint failures abort before mutation unless backup is explicitly unsupported
-- rollback attempt on native restore, restart, or stabilization exceptions
-- capability-aware field verification with full-coverage payment/invoice mismatches treated as hard failures
-- strict real node/channel identity requirements in `FiberJsAdapter`
-- explicit browser WSS bootnode requirement
-- Node 24 CI/runtime pins and repository hardening
+| Milestone | Delivered in current source | Remaining acceptance evidence |
+| --- | --- | --- |
+| Week 1 — Wallet and runtime | Responsive wallet, public CKB observation, precise Fiber 0.10.1 artifact, safety gates, build and browser regression | New Vercel deployment and exact-source hosted Testnet result |
+| Week 2 — Multi-device continuity | Encrypted read-only links, local QR, optional encrypted companion reconnect, rate limits, expiry, revocation, local Redis Lua tests | Physical desktop/phone, live production Upstash, new GitHub Actions artifact |
+| Week 3 — Testnet recovery and migration | Experimental zero-channel lab and prior historical local full cycle | Fresh v1.4.0 disposable recovery, clean independent browser/profile target, controlled handover feasibility |
+| Week 4 — SDK and final demonstration | Installable SDK preview, typed APIs, simulation consumer, examples and guides | Independent real-runtime consumer validation if feasible, owner-approved license, final release and committee review |
 
-## v0.4 — pinned official Fiber testnet adapter
-
-Prerequisite: confirm the exact supported native/browser backup and restore entry points for one stable Fiber release.
-
-- pin one stable Fiber/FNN release and commit
-- implement reviewed native backup/restore hooks
-- implement explicit target-safety proof for the chosen runtime
-- add upstream-aware reconnect/reconciliation readiness
-- run a real CKB testnet backup → loss → restore cycle
-- publish redacted retained evidence
-
-## v0.5 — lifecycle fault lab
-
-- tab close/reopen
-- browser profile reset
-- safe local-storage/IndexedDB loss simulation appropriate to the pinned runtime
-- restore interruption/failure injection
-- interrupted payment observation
-- peer reconnect/reconciliation timing
-- supported release migration tests
-- repeated runs across browser engines where the upstream runtime supports them
-
-## v0.6 — independent consumer
-
-Integrate FiberContinuity into one independently maintained Fiber web app/provider to prove that the adapter/workflow removes duplicated lifecycle code outside its own demo.
-
-## Explicitly out of scope
-
-- a new payment protocol
-- a new channel-state recovery protocol
-- hosted LSP implementation
-- liquidity management
-- generic wallet extension
-- cloud custody
-- social recovery
-- direct manipulation of undocumented Fiber storage internals
+No funded-channel recovery, mainnet operation, cross-version migration, simultaneous node signing or automatic primary failover is promised by the current release. If upstream lifecycle and storage guarantees are insufficient, retain the fail-closed gate and document the limitation. See [acceptance checklist](RELEASE_ACCEPTANCE.md).

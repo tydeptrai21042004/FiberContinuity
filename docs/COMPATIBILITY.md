@@ -1,14 +1,14 @@
-# Compatibility matrix (v1.3.0)
+# Runtime and compatibility (v1.4.0)
 
 | Environment | Status |
 | --- | --- |
-| Node 22 / 24 | CI targets; local results see Week 1 verification |
-| React 19 | Existing app and independent SDK example |
-| Fiber JS 0.9.1 | Historical experimental lab; no longer the app runtime; no SDK mutation |
-| Fiber JS 0.10.1 | Pinned and locally validated for the isolated zero-channel Testnet lab; artifact, storage schema and real full cycle passed; deployment revalidation required |
-| Other Fiber versions | Not validated; no SDK mutation |
-| Mainnet, funded channels, partial restoration, cross-version archive migration | Unsupported |
+| Node 22 / 24 | CI matrix; Node 24.24.0 final suite and Node 22.24.0 new Week 2 regression/Redis rerun passed |
+| React 19 | Application and SDK React integration preview |
+| Fiber JS 0.9.1 | Historical experimental runtime only; not the current runtime |
+| Fiber JS 0.10.1 | Exact npm artifact pinned; current package bootstrap and storage checks passed |
+| SDK 1.1.0 | Private installable simulation/read-only preview; no actual provider mutation |
+| Local Redis 6.2.14 | Actual Lua integration passed; CI specifies Redis 7.4, hosted run pending |
+| Chromium | Local alternate compatible browser; standard Actions installs Playwright Chromium |
+| Other Fiber versions, cross-version migration, funded/mainnet channels | Not supported |
 
-The 0.10.1 package contains the graceful stop implementation introduced by upstream PR #1699. A resolved stop is mandatory; failure retains the active lease and blocks cold access. A matching physical IndexedDB schema is not proof of logical cross-version record compatibility. The SDK continues to block real mutation until independent integration evidence establishes its lifecycle. The local/hosted disposable browser check is not a certification of funded-channel safety.
-
-Sources: https://github.com/nervosnetwork/fiber/releases/tag/v0.10.0 ; https://github.com/nervosnetwork/fiber/tree/v0.10.1 ; https://www.fiber.world/docs/quick-start/run-a-node/fiberjs
+A physical IndexedDB schema match is not a logical record migration guarantee. Resolved runtime shutdown, writer exclusion and a dedicated empty recovery target are mandatory; stop failure blocks cold access. Earlier v1.3.0 local Testnet recovery is historical; v1.4.0 requires fresh hosted evidence. See [validation](SYNC_VALIDATION.md) and [upstream notes](UPSTREAM_NOTES.md).

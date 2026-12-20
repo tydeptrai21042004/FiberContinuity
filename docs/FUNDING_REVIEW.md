@@ -1,3 +1,5 @@
+> **Historical reference.** Historical reviewer walkthrough for the recovery reference workflow. For the current wallet-first review use [Week 1/2 progress](SPARK_WEEK1_WEEK2.md) and [multi-device guide](MULTI_DEVICE_SYNC.md).
+
 # FiberContinuity — reviewer guide
 
 FiberContinuity is a continuity/recovery layer around **official/native Fiber backup and restore hooks**. It does not implement a second channel-recovery protocol and the public demo does not use real funds.

@@ -1,3 +1,5 @@
+> **Historical reference.** Historical revision notes. See [current progress](SPARK_WEEK1_WEEK2.md) and [acceptance](RELEASE_ACCEPTANCE.md).
+
 # Spark committee revision — deliverables and status
 
 The original proposal's four-week duration and $300 request are retained. Deliverable scope is expanded from a reference prototype to an installable, versioned browser SDK, optional React recovery panel, independent TypeScript and React examples, and a dedicated integration/technical pitfalls guide. The current preview provides synthetic recovery and read-only real Testnet observation; real recovery remains funded work, not a completed milestone.
