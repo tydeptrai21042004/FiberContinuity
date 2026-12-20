@@ -19,13 +19,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      # This project ZIP does not include an npm lockfile.
-      # Cache only npm's download cache; do not ask setup-node to look for a missing lockfile.
+      # Cache downloads keyed to the exact dependency lockfile.
       - name: Cache npm downloads
         uses: actions/cache@v4
         with:
           path: ~/.npm
-          key: ${{ runner.os }}-npm-${{ matrix.node }}-${{ hashFiles('package.json') }}
+          key: ${{ runner.os }}-npm-${{ matrix.node }}-${{ hashFiles('package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-npm-${{ matrix.node }}-
       - name: Install dependencies
@@ -38,6 +37,10 @@ jobs:
         run: npm run runtime:verify
       - name: Sync protocol and HTTP regression
         run: npm run test:sync
+      - name: Week 1 offline regression gate
+        run: npm run test:week1
+      - name: Week 2 encrypted pairing and relay regression gate
+        run: npm run test:week2
       - name: Production build
         run: npm run build
       - name: Verify no tracked recovery secrets
