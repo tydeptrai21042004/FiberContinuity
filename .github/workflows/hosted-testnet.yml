@@ -69,6 +69,8 @@ jobs:
         run: npm run test:week1
       - name: Week 2 encrypted pairing and relay regression gate
         run: npm run test:week2
+      - name: Relay limits, health codes and live-check logic
+        run: npm run test:relay
       - name: Production build
         run: npm run build
 
@@ -148,6 +150,12 @@ jobs:
         run: npm run test:sync:browser
       - name: Exercise both production examples in isolated browser contexts
         run: npm run sdk:test:browser
+      - name: User journeys, contrast and layout on phone and laptop
+        run: npm run test:ui
+      - name: Random network faults across 60 sessions
+        run: npm run test:chaos
+      - name: Follow the quickstart literally in an empty folder
+        run: npm run test:quickstart
       - name: Publish installable SDK as CI artifact
         uses: actions/upload-artifact@v4
         with:
@@ -159,7 +167,7 @@ jobs:
   week2-sync:
     name: Week 2 pairing, Redis and Chromium integration
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     services:
       redis:
         image: redis:7.4
@@ -184,6 +192,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run encrypted pairing and real local Redis integration
         run: npm run verify:week2 -- --integration-only --browser --redis
+      - name: Real-world conditions (wrong clocks, reload, background tab, outage, network switch)
+        run: npm run test:reliability
+      - name: Production bundle, real API functions, real Redis and production headers
+        run: npm run test:production-stack
       - name: Preserve redacted Week 2 report
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
@@ -193,6 +205,49 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+  device-migration:
+    name: Move a real zero-channel node between two browsers (RPC stand-in)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:migration
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: fibercontinuity-migration-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/runs/migration-*.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  safari-engine:
+    name: Pairing in the Safari engine (informational)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Desktop WebKit is not iPhone Safari. A failure here is a warning until it has been reviewed.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps webkit
+      - run: npm run test:week2:browser
+        env:
+          FC_BROWSER: webkit
+
   real-browser-testnet:
     name: Hosted disposable Fiber Testnet recovery
     needs: unit-and-build
@@ -200,7 +255,7 @@ jobs:
     # PRs and feature branches still run both static/application and SDK jobs.
     if: ${{ github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 55
     env:
       FIBER_CONTINUITY_URL: ${{ vars.FIBER_CONTINUITY_URL || 'https://fiber-continuity.vercel.app' }}
     steps:
@@ -256,6 +311,11 @@ jobs:
           } finally { await browser.close(); }
           if (!ready) throw new Error('DEPLOYMENT_OUTDATED_OR_UNREACHABLE: deploy the exact checkout to the configured Vercel URL.');
           NODE
+      - name: Device pairing works on the live site
+        run: node scripts/check-live-relay.mjs
+      - name: Ten device migrations against the public Testnet RPC
+        timeout-minutes: 12
+        run: npm run build && node scripts/test-migration-browser.mjs --runs 10 --live-rpc
       - name: Run real zero-channel recovery and strict evidence verifier
         id: recovery
         timeout-minutes: 20
@@ -276,6 +336,7 @@ jobs:
           if [[ "$RECOVERY_OUTCOME" != skipped && -n "$RECOVERY_OUTCOME" && -s evidence/hosted-browser-evidence.json ]]; then
             cp evidence/hosted-browser-evidence.json "$RUNNER_TEMP/fiber-evidence/"
           fi
+          cp evidence/runs/live-relay.json evidence/runs/migration-live.json "$RUNNER_TEMP/fiber-evidence/" 2>/dev/null || true
           node --input-type=module <<'NODE'
           import { writeFileSync } from 'node:fs';
           import { join } from 'node:path';
@@ -304,7 +365,7 @@ jobs:
 
   verification-summary:
     name: Verification summary
-    needs: [unit-and-build, sdk-and-guides, week2-sync, real-browser-testnet]
+    needs: [unit-and-build, sdk-and-guides, week2-sync, device-migration, real-browser-testnet]
     if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -313,6 +374,7 @@ jobs:
       SDK: ${{ needs.sdk-and-guides.result }}
       WEEK2: ${{ needs.week2-sync.result }}
       BROWSER: ${{ needs.real-browser-testnet.result }}
+      MIGRATION: ${{ needs.device-migration.result }}
       BROWSER_REQUIRED: ${{ github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     steps:
       - name: Summarize results and enforce required gates
@@ -324,12 +386,13 @@ jobs:
             printf '| Application, API and production build (Node 22/24) | %s |\n' "$APPLICATION"
             printf '| Installable SDK, independent consumers and guide files | %s |\n' "$SDK"
             printf '| Week 2 encrypted pairing, Redis Lua and Chromium fixtures | %s |\n' "$WEEK2"
-            printf '| Hosted disposable zero-channel Testnet recovery | %s |\n' "$BROWSER"
+            printf '| Node migration between two browsers (RPC stand-in) | %s |\n' "$MIGRATION"
+            printf '| Live pairing, live-RPC migration and hosted disposable zero-channel Testnet recovery | %s |\n' "$BROWSER"
             echo ''
             echo 'Hosted browser recovery is required only on the trusted default branch.'
-            echo 'A successful workflow does not prove upstream writer quiescence, funded-channel recovery, or real Testnet recovery through an independent SDK consumer. Guide content, licensing and final committee acceptance require separate review.'
+            echo 'A successful workflow does not prove upstream writer quiescence, funded-channel recovery, or real Testnet recovery with funded channels. Guide content, licensing and final committee acceptance require separate review.'
           } >> "$GITHUB_STEP_SUMMARY"
-          [[ "$APPLICATION" == success && "$SDK" == success && "$WEEK2" == success ]] || exit 1
+          [[ "$APPLICATION" == success && "$SDK" == success && "$WEEK2" == success && "$MIGRATION" == success ]] || exit 1
           if [[ "$BROWSER_REQUIRED" == true ]]; then
             [[ "$BROWSER" == success ]] || exit 1
           else
