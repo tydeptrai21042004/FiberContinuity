@@ -1,0 +1,30 @@
+FiberContinuity v0.3.1 validation
+
+What changed
+------------
+- Same-identity empty targets no longer become SAFE when payment/invoice or other recovery visibility is unavailable.
+- Rollback checkpoint export is fail-closed: unexpected operational failures abort before mutation; only UnsupportedCapabilityError may continue without automatic rollback.
+- Recovery exceptions during native restore, restart, or stabilization now attempt to restore the captured pre-mutation checkpoint.
+- Full-visibility payment/invoice mismatches are hard FAIL/UNSAFE results; metadata-only mismatches remain warnings and unavailable visibility remains UNKNOWN.
+- FiberJsAdapter requires real node/channel identifiers and channel state instead of synthesizing "unknown" / "channel-N" identifiers; duplicate channel IDs are rejected.
+- Compatibility matching now parses semantic versions and no longer confuses rc10/rc11 with rc1.
+- Archive validation now checks nested manifest shape, canonical base64, salt/IV lengths, record shapes, duplicate IDs, record-count bounds, and native-backup/browser size limits.
+- Added regression tests for the new fail-closed behavior and FiberJsAdapter inspection rules.
+- Added the repository files previously claimed by FILELIST/README: Node 24 pins, GitHub CI, .gitignore, .env.example, and evidence/runs/.gitkeep.
+- Documentation/roadmap version language is aligned with v0.3.x as the current reviewer-ready reference implementation.
+
+Validation performed in this workspace
+--------------------------------------
+PASS: strict TypeScript compilation of src/core plus FiberAdapter, DemoFiberAdapter, and FiberJsAdapter with the globally available TypeScript compiler.
+PASS: dependency-free executable security harness: backup -> loss -> preflight -> restore -> HEALTHY.
+PASS: exact rc1 compatibility rule does not accidentally match rc10.
+PASS: full payment mismatch is UNSAFE.
+PASS: FiberJsAdapter parses Fiber 0.9.x nested state_name/balance response shape and reports full channel coverage when appropriate.
+PASS: stabilization failure restores the captured pre-mutation checkpoint.
+PASS: package.json remains valid JSON and is bumped to 0.3.1.
+PASS: 33 Vitest cases are declared across the expanded suite (full Vitest execution still requires dependency installation).
+PASS: CI/runtime files are present and consistently pin Node 24.
+
+Environment limitation
+----------------------
+A fresh npm dependency resolution timed out in this sandbox, and the sandbox currently exposes Node 22 rather than the repository-required Node 24. Therefore the installed-dependency `npm run check`, Vitest suite, and Vite production build could not be truthfully certified here. GitHub CI is included to run `npm install`, `npm run check`, and `npm run build` under Node 24 after dependencies are resolved. A lockfile should be committed once dependency resolution is available so CI can move to `npm ci`.

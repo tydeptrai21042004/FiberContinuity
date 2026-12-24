@@ -1,0 +1,198 @@
+{
+  "schema": "fiber-continuity-migration-v1",
+  "at": "2026-12-24T16:26:08.647Z",
+  "app": "1.6.0",
+  "runtime": "0.10.1",
+  "sourceFingerprint": "037345746f7855c46a1467c5dae8698e88036b1fba59de8b7a78f3e197d3b884",
+  "scope": "two isolated Chromium profiles, stopped zero-channel node",
+  "chainRpc": "local stand-in",
+  "runs": 10,
+  "passed": 10,
+  "verdict": "passed",
+  "fundedChannelRecoveryVerified": false,
+  "results": [
+    {
+      "run": 1,
+      "ok": true,
+      "migrated": true,
+      "refused": {
+        "startAfterMove": true,
+        "wrongPassword": true,
+        "damagedFile": true,
+        "wrongIdentityKey": true,
+        "withoutWriting": true,
+        "startAfterInterruption": true,
+        "occupiedTarget": true
+      },
+      "archiveBytes": 4560,
+      "interruption": "before-write",
+      "sameIdentity": true,
+      "durationMs": 12414
+    },
+    {
+      "run": 2,
+      "ok": true,
+      "migrated": true,
+      "refused": {
+        "startAfterMove": true,
+        "wrongPassword": true,
+        "damagedFile": true,
+        "wrongIdentityKey": true,
+        "withoutWriting": true,
+        "startAfterInterruption": true,
+        "occupiedTarget": true
+      },
+      "archiveBytes": 4564,
+      "interruption": "after-schema",
+      "sameIdentity": true,
+      "durationMs": 13510
+    },
+    {
+      "run": 3,
+      "ok": true,
+      "migrated": true,
+      "refused": {
+        "startAfterMove": true,
+        "wrongPassword": true,
+        "damagedFile": true,
+        "wrongIdentityKey": true,
+        "withoutWriting": true,
+        "startAfterInterruption": true,
+        "rewriteOfCompleteRestore": true,
+        "occupiedTarget": true
+      },
+      "archiveBytes": 4560,
+      "interruption": "after-commit",
+      "sameIdentity": true,
+      "durationMs": 14909
+    },
+    {
+      "run": 4,
+      "ok": true,
+      "migrated": true,
+      "refused": {
+        "startAfterMove": true,
+        "wrongPassword": true,
+        "damagedFile": true,
+        "wrongIdentityKey": true,
+        "withoutWriting": true,
+        "startAfterInterruption": true,
+        "occupiedTarget": true
+      },
+      "archiveBytes": 4572,
+      "interruption": "before-write",
+      "sameIdentity": true,
+      "durationMs": 13282
+    },
+    {
+      "run": 5,
+      "ok": true,
+      "migrated": true,
+      "refused": {
+        "startAfterMove": true,
+        "wrongPassword": true,
+        "damagedFile": true,
+        "wrongIdentityKey": true,
+        "withoutWriting": true,
+        "startAfterInterruption": true,
+        "occupiedTarget": true
+      },
+      "archiveBytes": 4560,
+      "interruption": "after-schema",
+      "sameIdentity": true,
+      "durationMs": 14436
+    },
+    {
+      "run": 6,
+      "ok": true,
+      "migrated": true,
+      "refused": {
+        "startAfterMove": true,
+        "wrongPassword": true,
+        "damagedFile": true,
+        "wrongIdentityKey": true,
+        "withoutWriting": true,
+        "startAfterInterruption": true,
+        "rewriteOfCompleteRestore": true,
+        "occupiedTarget": true
+      },
+      "archiveBytes": 4564,
+      "interruption": "after-commit",
+      "sameIdentity": true,
+      "durationMs": 14400
+    },
+    {
+      "run": 7,
+      "ok": true,
+      "migrated": true,
+      "refused": {
+        "startAfterMove": true,
+        "wrongPassword": true,
+        "damagedFile": true,
+        "wrongIdentityKey": true,
+        "withoutWriting": true,
+        "startAfterInterruption": true,
+        "occupiedTarget": true
+      },
+      "archiveBytes": 4564,
+      "interruption": "before-write",
+      "sameIdentity": true,
+      "durationMs": 14282
+    },
+    {
+      "run": 8,
+      "ok": true,
+      "migrated": true,
+      "refused": {
+        "startAfterMove": true,
+        "wrongPassword": true,
+        "damagedFile": true,
+        "wrongIdentityKey": true,
+        "withoutWriting": true,
+        "startAfterInterruption": true,
+        "occupiedTarget": true
+      },
+      "archiveBytes": 4572,
+      "interruption": "after-schema",
+      "sameIdentity": true,
+      "durationMs": 15213
+    },
+    {
+      "run": 9,
+      "ok": true,
+      "migrated": true,
+      "refused": {
+        "startAfterMove": true,
+        "wrongPassword": true,
+        "damagedFile": true,
+        "wrongIdentityKey": true,
+        "withoutWriting": true,
+        "startAfterInterruption": true,
+        "rewriteOfCompleteRestore": true,
+        "occupiedTarget": true
+      },
+      "archiveBytes": 4564,
+      "interruption": "after-commit",
+      "sameIdentity": true,
+      "durationMs": 14773
+    },
+    {
+      "run": 10,
+      "ok": true,
+      "migrated": true,
+      "refused": {
+        "startAfterMove": true,
+        "wrongPassword": true,
+        "damagedFile": true,
+        "wrongIdentityKey": true,
+        "withoutWriting": true,
+        "startAfterInterruption": true,
+        "occupiedTarget": true
+      },
+      "archiveBytes": 4572,
+      "interruption": "before-write",
+      "sameIdentity": true,
+      "durationMs": 15439
+    }
+  ]
+}

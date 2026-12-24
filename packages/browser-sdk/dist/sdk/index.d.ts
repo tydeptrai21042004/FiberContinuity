@@ -4,7 +4,7 @@ import { parseArchive, MAX_ARCHIVE_JSON_BYTES } from '../core/archive.js';
 import type { FiberSnapshot, RecoveryArchive, RecoveryPreflight, RecoveryReport } from '../core/types.js';
 export { ContinuityError, parseArchive, MAX_ARCHIVE_JSON_BYTES };
 export type { FiberSnapshot, RecoveryArchive, RecoveryPreflight, RecoveryReport, RecoveryProgressCallback };
-export declare const SDK_VERSION = "1.1.0";
+export declare const SDK_VERSION = "1.2.0";
 export type RecoveryMode = 'simulation' | 'testnet-observation';
 export interface RuntimeSupport {
     mode: RecoveryMode;

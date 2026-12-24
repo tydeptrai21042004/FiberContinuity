@@ -1,0 +1,101 @@
+{
+  "schema": "fiber-continuity-verify-all-v1",
+  "app": "1.6.0",
+  "node": "v22.24.0",
+  "sourceFingerprint": "037345746f7855c46a1467c5dae8698e88036b1fba59de8b7a78f3e197d3b884",
+  "at": "2026-12-24T16:14:56.711Z",
+  "scope": "local: synthetic balances, local Redis, CKB RPC stand-in, real Fiber WASM. Not covered: live site, physical phones, funded channels.",
+  "steps": [
+    {
+      "step": "runtime:verify",
+      "ok": true,
+      "ms": 190
+    },
+    {
+      "step": "check",
+      "ok": true,
+      "ms": 10744
+    },
+    {
+      "step": "test:hosted-api",
+      "ok": true,
+      "ms": 250
+    },
+    {
+      "step": "test:relay",
+      "ok": true,
+      "ms": 281
+    },
+    {
+      "step": "test:week1",
+      "ok": true,
+      "ms": 275
+    },
+    {
+      "step": "test:sync:browser",
+      "ok": true,
+      "ms": 23496
+    },
+    {
+      "step": "test:week2:browser",
+      "ok": true,
+      "ms": 23686
+    },
+    {
+      "step": "test:week2:redis",
+      "ok": true,
+      "ms": 354
+    },
+    {
+      "step": "build",
+      "ok": true,
+      "ms": 7160
+    },
+    {
+      "step": "sdk:test",
+      "ok": true,
+      "ms": 25106
+    },
+    {
+      "step": "test:quickstart",
+      "ok": true,
+      "ms": 20340
+    },
+    {
+      "step": "test:chaos",
+      "ok": true,
+      "ms": 99407
+    },
+    {
+      "step": "test:wallet-browser",
+      "ok": true,
+      "ms": 3852
+    },
+    {
+      "step": "test:ui",
+      "ok": true,
+      "ms": 49107
+    },
+    {
+      "step": "test:runtime:package-browser",
+      "ok": true,
+      "ms": 2932
+    },
+    {
+      "step": "test:production-stack",
+      "ok": true,
+      "ms": 34941
+    },
+    {
+      "step": "test:reliability",
+      "ok": true,
+      "ms": 220639
+    },
+    {
+      "step": "test:migration",
+      "ok": true,
+      "ms": 149188
+    }
+  ],
+  "verdict": "passed"
+}

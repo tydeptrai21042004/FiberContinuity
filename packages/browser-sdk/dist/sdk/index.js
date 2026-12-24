@@ -3,7 +3,7 @@ import { FiberContinuity } from '../core/continuity.js';
 import { ContinuityError } from '../core/errors.js';
 import { decryptArchive, parseArchive, MAX_ARCHIVE_JSON_BYTES } from '../core/archive.js';
 export { ContinuityError, parseArchive, MAX_ARCHIVE_JSON_BYTES };
-export const SDK_VERSION = '1.1.0';
+export const SDK_VERSION = '1.2.0';
 export function isSafePreflight(value) {
     return value.networkMatches && value.compatibility.status === 'supported' && value.targetSafety.status === 'safe';
 }
