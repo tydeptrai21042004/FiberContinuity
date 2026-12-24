@@ -41,6 +41,8 @@ jobs:
         run: npm run test:week1
       - name: Week 2 encrypted pairing and relay regression gate
         run: npm run test:week2
+      - name: Relay limits, health codes and live-check logic
+        run: npm run test:relay
       - name: Production build
         run: npm run build
       - name: Verify no tracked recovery secrets
