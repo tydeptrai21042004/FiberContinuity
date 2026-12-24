@@ -1,3 +1,5 @@
+> **Historical record of an earlier version.** Current status: [acceptance](RELEASE_ACCEPTANCE.md).
+
 > Historical v1.3.1 evidence. Current application v1.4.0 incorporates these changes; see [current validation](SYNC_VALIDATION.md).
 
 # Week 1 — v1.3.1 maintenance and verification

@@ -1,4 +1,4 @@
-# Security model (v1.4.0)
+# Security model (v1.6.0)
 
 FiberContinuity handles recovery material. The code therefore defaults to refusing ambiguous destructive actions rather than interpreting ambiguity as success.
 
@@ -84,6 +84,6 @@ The synchronization envelope uses AES-GCM with a random 96-bit IV, session ID an
 
 The optional local companion bookmark uses PBKDF2-HMAC-SHA256 with 600,000 iterations, random salt and AES-256-GCM, with origin and expiry bound as authenticated data. This differs from the recovery archive KDF (310,000 iterations). It stores only an encrypted read invitation in localStorage and requires explicit unlock. A weak passphrase can be guessed offline. Same-origin malicious code, compromised devices and captured bearer invitations remain outside this protection.
 
-QR generation and rendering are local; no third-party QR service is contacted. Anyone with the complete invitation can read until expiry/revocation. The primary remains in memory and must stay open; no primary failover is supported. No wallet private keys, database backups, channel state, payments or signing permissions are transmitted. Rate limits apply to authorized per-session read/publish traffic and global creation; they do not constitute comprehensive DDoS protection.
+QR generation and rendering are local; no third-party QR service is contacted. Anyone with the complete invitation can read until expiry/revocation. The source page must stay open to send updates. Its write capabilities stay in memory unless the user protects them with a local passphrase (`fc.sync.encrypted-source.v1`: PBKDF2-HMAC-SHA256 600,000 iterations, AES-256-GCM, bound to the site origin). Someone who has that storage and the passphrase could publish or revoke views until the links expire; no wallet key is involved. Unprotected links are revoked when the page closes. No automatic failover. No wallet private keys, database backups, channel state, payments or signing permissions are transmitted. For each link the relay also stores the time of its last successful read and shows it to the source. It stores no address or browser details with it, and it cannot tell two people on the same link apart. All devices use the relay's clock to judge freshness and expiry. A dishonest relay could therefore present an old snapshot as fresh after a reload; it still cannot read or forge one, or go back within a session. Link creation is limited per network address (stored only as a keyed hash that expires after a minute) and in total; limits do not constitute comprehensive DDoS protection.
 
 See [Week 2](WEEK2_V140.md) for precise limits and [validation](SYNC_VALIDATION.md) for the evidence boundary.

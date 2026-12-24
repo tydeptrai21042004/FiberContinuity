@@ -1,55 +1,51 @@
-# Wallet and multi-device continuity
+# Follow a wallet on several devices (v1.6.0)
 
-Application v1.4.0. Testnet, read-only. See [security](SECURITY.md) for the trust model.
+Testnet, read-only. No wallet key, database or signing right leaves the source device. See the [security model](SECURITY.md).
 
-## Setup
+## Share
 
-Deploy the application according to [Vercel deployment](VERCEL_DEPLOY.md). Wallet observation and synchronization use different APIs. Synchronization requires server-side Upstash Redis credentials, but the deterministic local fixture does not. Never place server credentials in `VITE_*` variables.
+1. On the source, open **Wallet & devices** and watch a CKB Testnet address.
+2. Enter a label and select **Create link**. Use **Show QR** or copy the link privately. One link per device, four at most.
+3. On the other device, open the link and select **Connect device**.
 
-## Share a wallet view
+A link works for 30 minutes and can be revoked at any time. Anyone who has the complete link can read the view. Revoking stops new reads; it cannot erase what was already seen.
 
-1. On the source device, open **Wallet & devices**. Select **Use public test address**, or enter a valid lowercase full-format CKB Testnet address and select **Watch**. A complete observation displays live-cell capacity, not a spendable balance.
-2. Enter a label such as Phone and select **Create link**. Copy the private link or select **Show QR**. Scan privately with the intended device; the QR is generated locally.
-3. On the companion, open the link or paste it in the invitation field. Select **Connect device**. The application removes the URL fragment immediately; use the same wallet deployment on both devices.
-4. Keep the source page open. The companion view is read-only; node activation and recovery navigation are disabled.
-5. Repeat with a separate labelled link for each companion (at most four per source tab).
+Each link shows **Not opened yet**, **Viewing now** or **Last viewed**. This shows that *someone* used the link, not who. If a link you never sent is being viewed, revoke it.
 
-A separately observed Fiber node may appear in the metadata card. Its identity is not proved to belong to the watched CKB address. Do not start real nodes with funded channels for this walkthrough.
+## What the companion shows
 
-## Reconnection and local bookmark
+| Shown | Meaning |
+| --- | --- |
+| Synced | Live |
+| Source in background | The source tab is hidden. Data still arrives, sometimes only once a minute |
+| Source paused in background | The phone or browser has stopped the hidden source page. Open it again |
+| Source offline / stale | The source stopped sending |
+| Offline / retrying | This device cannot reach the relay |
 
-- On network interruption, the companion hides stale data and retries with bounded backoff. **Retry connection now** is available unless the HTTP 429 cooldown is active.
-- Optional: expand **Remember this companion on this browser**, enter a unique local passphrase of 12–128 characters and select **Save encrypted link**. After reload, enter that passphrase and select **Unlock saved link**. The bookmark contains an encrypted read invitation, not the writer token or wallet keys.
-- **Forget saved link** removes the bookmark; **Disconnect** also clears the local observation and bookmark. To stop future reads on every recipient, revoke the link on the source.
-- The source keeps its writer credentials in memory. Reloading the source requires creating new links; encrypted companion storage is not primary failover.
+The balance is hidden whenever it is too old to trust. **Recent changes** lists up to five balance changes seen since the page was opened. It is not a transaction history and is not stored.
 
-## Expiry and revocation
+## Reload and reconnect
 
-Each link expires 30 minutes after creation; publishing cannot renew it. The source may revoke one link or all links. A failed bulk revoke preserves links that need retry. Previously viewed data cannot be erased remotely. A leaked bearer link permits read access until expiry/revocation, so never share it publicly.
+- **Source:** select **Keep my links after a page reload** and set a local passphrase. After a reload, enter it under **Restore my links**. Without this, reloading or closing the page **revokes** its links, so none are left without an owner.
+- **Companion:** select **Remember this companion** and set a local passphrase.
+- Protected links can be active in one tab at a time.
+- After a Wi-Fi/4G change, both sides reconnect at once instead of waiting for a timeout.
+- Devices use the relay's time, so a wrong clock on a phone no longer breaks pairing.
 
-## Polling and relay limits
+## Limits
 
 | Operation | Behavior |
 | --- | --- |
-| Public observation | Roughly every 15 seconds; manual refresh available |
-| Source publish | Roughly every 4 seconds per link; independent concurrent requests |
+| Balance check | About every 15 seconds, or on **Refresh observation** |
+| Publish | At once when the balance changes, otherwise about every 4 seconds |
 | Companion poll | 2.5 seconds visible, 10 seconds hidden |
-| Failed requests | Bounded exponential backoff up to 30 seconds |
-| HTTP 429 | 60-second cooldown |
-| Authorized quota | 60 reads and 60 publishes per link per minute |
-| Create quota | 120 requests/minute globally |
+| Reads / publishes | 60 each per link per minute |
+| Retries | One lost request is ignored; then every 5 to 15 seconds |
+| Balance requests | 40 per network address per minute, per server instance |
+| New links | 12 per network address per minute, 600 per minute in total |
 
-Timing depends on the browser, RPC, network and storage latency; background tabs may suspend. Rate controls are not comprehensive denial-of-service protection. Monitor provider usage and quotas.
+People behind one shared address (an office or some mobile networks) share the limit of 12. This is not full protection against a distributed attack.
 
-## Reviewer reproduction
+## Is pairing working right now?
 
-```bash
-npm ci --no-audit --no-fund
-npm run demo:sync
-npm run test:week2
-npm run test:week2:browser
-# With a disposable local Redis service:
-npm run test:week2:redis
-```
-
-Install Chromium first with `npx playwright install chromium`. Local fixture output is synthetic and never returned by production. Real Redis tests execute the production Lua commands through a local test bridge; they do not connect to live Upstash. For production acceptance, repeat the pairing, live observation, outage, reconnect, individual/bulk revocation and expiry workflow on actual desktop/phone devices and record only redacted evidence.
+Open `/api/health` on the site, or run `npm run check:live-relay`. Error codes are explained in [deployment](VERCEL_DEPLOY.md#when-pairing-fails).

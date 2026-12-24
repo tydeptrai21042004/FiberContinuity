@@ -1,6 +1,6 @@
 {
   "name": "fiber-continuity",
-  "version": "1.4.0",
+  "version": "1.6.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -34,10 +34,20 @@
     "test:week2": "node scripts/test-sync.mjs --week2",
     "test:week2:browser": "node scripts/test-sync.mjs --week2 --browser",
     "test:week2:redis": "node --test tests/week2-redis.test.mjs",
-    "verify:week2": "node scripts/verify-week2.mjs"
+    "verify:week2": "node scripts/verify-week2.mjs",
+    "test:reliability": "node scripts/run-probes.mjs",
+    "test:relay": "node --test tests/relay-hardening.test.mjs",
+    "check:live-relay": "node scripts/check-live-relay.mjs",
+    "test:migration": "npm run build && node scripts/test-migration-browser.mjs --runs 10",
+    "test:quickstart": "node scripts/test-quickstart.mjs",
+    "verify:all": "node scripts/verify-all.mjs",
+    "test:production-stack": "npm run build && node scripts/test-production-stack.mjs",
+    "test:chaos": "npm run sdk:build && node scripts/test-chaos.mjs",
+    "test:ui": "npm run build && node scripts/test-ui-journeys.mjs"
   },
   "dependencies": {
     "@nervosnetwork/fiber-js": "0.10.1",
+    "@noble/secp256k1": "2.3.0",
     "qrcode-generator": "2.0.4",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
@@ -47,14 +57,15 @@
     "@types/react": "^19.1.16",
     "@types/react-dom": "^19.1.9",
     "@vitejs/plugin-react": "^5.0.4",
-    "@vitest/coverage-v8": "^3.2.4",
+    "@vitest/coverage-v8": "^5.1.2",
     "playwright": "^1.56.1",
     "redis": "4.7.0",
     "typescript": "^5.9.2",
     "vite": "^7.1.7",
-    "vitest": "^3.2.4"
+    "vitest": "^5.1.2"
   },
   "allowScripts": {
     "esbuild": true
-  }
+  },
+  "license": "MIT"
 }

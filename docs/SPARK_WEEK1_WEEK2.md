@@ -1,3 +1,5 @@
+> **Historical record of an earlier version.** Current status: [acceptance](RELEASE_ACCEPTANCE.md).
+
 # FiberContinuity — Week 1 and Week 2 progress
 
 20 December 2026. Application v1.4.0, Fiber JS 0.10.1, browser SDK 1.1.0 (private integration preview).

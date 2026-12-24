@@ -1,3 +1,5 @@
+> **Historical record of an earlier version.** Current status: [acceptance](RELEASE_ACCEPTANCE.md).
+
 # Week 1 and Week 2 validation
 
 The final v1.4.0 local run completed on 20 December 2026. Its source fingerprint is recorded in [verification-node24.json](week2-v140-evidence/verification-node24.json). This report summarizes that checkout, not a GitHub-hosted or Vercel production run.

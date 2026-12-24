@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 const out = 'packages/browser-sdk/dist';
 rmSync(out, {recursive: true, force: true});
@@ -22,3 +22,6 @@ function walk(dir) {
   }
 }
 walk(out);
+// The relay is plain server JavaScript: ship exactly the file the app deploys.
+mkdirSync(join(out, 'relay'), {recursive: true});
+copyFileSync('server/syncRelay.mjs', join(out, 'relay/syncRelay.js'));

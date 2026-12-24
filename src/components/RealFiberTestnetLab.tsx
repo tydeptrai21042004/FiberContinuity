@@ -472,6 +472,10 @@ export default function RealFiberTestnetLab({onObservation,liveObservation=false
             event("whole-idb-backup-encrypted", { database: h.databaseName, sourceChannels: snap.channels.length, sourceBytes: bytes.length, twoCompleteStorageReads: "matched", upstreamFlushBarrier: "not-proven" });
           })}>Create authenticated cold archive</button>
           <button className="ghost full-width" disabled={!archive || busy} onClick={() => archive && downloadJson(`fiber-cold-testnet-${profile}.fcr.json`, archive)}>Download .fcr.json archive</button>
+          <button className="ghost full-width" disabled={busy || !stopped || !archive || !!pendingJournal || !!journalError} onClick={() => void run("Marking this node as moved", async () => {
+            if (!window.confirm("Only do this after the node works on the new device. This browser will refuse to start it again.")) throw new Error("Cancelled. Nothing was changed.");
+            requireHost().retire(); event("source-node-marked-moved", { scope: "this-browser-only" });
+          })}>After a move: block this node in this browser</button>
           <label className="field"><span>Re-import the SAVED archive before simulating loss</span><input type="file" accept=".json,application/json" disabled={busy} onChange={(e: ChangeEvent<HTMLInputElement>) => void (async () => {
             const file = e.target.files?.[0]; if (!file) return;
             try {
@@ -516,7 +520,7 @@ export default function RealFiberTestnetLab({onObservation,liveObservation=false
             await offlineReadback(h);
             event("whole-profile-restored", { database: h.databaseName, scope: "cold-testnet-zero-channel", safety: "local-integrity-only" });
           })}>Restore whole profile (absent/empty target only)</button>
-          <button className="ghost full-width" disabled={busy || !archiveFromFile || !archive || !stopped || journal?.stage !== "mutating" || !!journalError} onClick={() => void run("Resuming a failed-before-write restore into an ABSENT database", async () => {
+          <button className="ghost full-width" disabled={busy || !archiveFromFile || !archive || !stopped || journal?.stage !== "mutating" || !!journalError} onClick={() => void run("Resuming a restore that stopped before any record was written", async () => {
             const h = requireHost(); const decoded = await matchingArchive(h);
             const meta = await recordSource(h, decoded.nativeBackup);
             const pending = readColdJournal(h.prefix);
@@ -524,17 +528,20 @@ export default function RealFiberTestnetLab({onObservation,liveObservation=false
                 pending.nodeId !== meta.nodeId || pending.database !== meta.database) {
               throw new Error("Interrupted recovery marker does not match the authenticated source.");
             }
-            // Refuse even a schema-only/empty database; the previous write might
-            // have partially initialized it or have completed with no records.
+            // All records are written in ONE transaction, so an interruption leaves the
+            // target absent, created but still empty, or complete - never half written.
+            // Absent and empty are safe to write again (restoreBytes re-checks zero
+            // records inside the write transaction). Anything else is verify-only.
             await h.withColdStore(async store => {
-              if (await store.presence() !== "absent") {
-                throw new Error("The target is not ABSENT. Do not retry a write; use read-only verification or manual investigation.");
+              const state = await store.presence();
+              if (state !== "absent" && state !== "empty") {
+                throw new Error("The target already contains records. Do not retry a write; use read-only verification.");
               }
               await store.restoreBytes(decoded.nativeBackup);
             });
             await offlineReadback(h);
-            event("absent-target-interrupted-recovery-resumed", { archiveChecksum: meta.backupChecksum, retryCondition: "database-absent-only" });
-          })}>Retry interrupted restore ONLY if database is absent</button>
+            event("interrupted-recovery-rewritten", { archiveChecksum: meta.backupChecksum, retryCondition: "database-absent-or-empty" });
+          })}>Retry interrupted restore (only if no record was written)</button>
           <button className="ghost full-width" disabled={busy || !archiveFromFile || !archive || !stopped || !pendingJournal || !!journalError} onClick={() => void run("Resuming read-only verification after interruption", async () => {
             const h = requireHost();
             // Safe even for a journal stuck at 'mutating': NO second restore is attempted.
@@ -566,7 +573,7 @@ export default function RealFiberTestnetLab({onObservation,liveObservation=false
         <h2>3. Recovery state and evidence</h2>
         <p><strong>Current operation:</strong> {status}</p>
         <p><strong>Profile:</strong> {profile} · <strong>IndexedDB:</strong> {host.current?.databaseName || "not discovered"} · <strong>Node:</strong> {snapshot?.nodeId || "not observed"}</p>
-        <p><strong>Journal:</strong> {journalError ? `BLOCKED — ${journalError}` : journal?.stage || "No pending recovery"}. An interrupted restore requires read-only verification; a retry is allowed only when its entire target database is absent and the authenticated source matches.</p>
+        <p><strong>Journal:</strong> {journalError ? `BLOCKED — ${journalError}` : journal?.stage || "No pending recovery"}. An interrupted restore requires read-only verification; a retry is allowed only when the target database holds no records and the authenticated source matches.</p>
         <p><strong>Local record integrity:</strong> {readback} · <strong>Zero-channel restart:</strong> {restartVerified || journal?.stage === "restart-verified" ? "verified locally" : "not verified"} · <strong>Peers:</strong> {peers ?? "unavailable"}</p>
         <p><strong>Funded channel safety:</strong> not established. <strong>Payment/invoice reconciliation:</strong> unknown. <strong>Peer/chain confirmation:</strong> not established. Normal Fiber reestablishment is not sufficient proof of a safe commitment state.</p>
         <button className="ghost full-width" disabled={!evidence.length || !host.current || busy} onClick={() => void run("Exporting verifiable redacted testnet evidence", async () => {

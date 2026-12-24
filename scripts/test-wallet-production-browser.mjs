@@ -64,7 +64,7 @@ try {
       await page.evaluate(()=>document.fonts.ready);
       await assertNoOverflow('Initial overflow');
       if(width<=390)await assertWideFontLayout('Initial overflow');
-      assert(await page.getByRole('button',{name:'Refresh observation'}).isDisabled());
+      assert(await page.getByRole('button',{name:'Refresh observation'}).isHidden());
       await page.getByLabel('Public Testnet address').fill('ckb1invalid');
       await page.getByLabel('Public Testnet address').press('Enter');
       await contains('notice','lowercase full CKB Testnet address');

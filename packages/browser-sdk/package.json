@@ -1,16 +1,77 @@
 {
   "name": "@fibercontinuity/browser-sdk",
-  "version": "1.1.0",
-  "description": "Browser recovery integration toolkit; simulation and Testnet observation preview",
+  "version": "1.2.0",
+  "description": "Read-only encrypted wallet-view sync between devices, plus zero-channel Fiber Testnet backup, restore and migration",
   "type": "module",
-  "license": "UNLICENSED",
-  "engines": {"node": ">=22"},
-  "files": ["dist", "react", "README.md"],
-  "exports": {
-    ".": {"types": "./dist/sdk/index.d.ts", "import": "./dist/sdk/index.js"},
-    "./fiber-wasm": {"types": "./dist/sdk/fiber-wasm.d.ts", "import": "./dist/sdk/fiber-wasm.js"},
-    "./react": {"types": "./react/index.d.ts", "import": "./react/index.js"}
+  "license": "MIT",
+  "author": "Dang Ba Ty",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tydeptrai21042004/FiberContinuity.git",
+    "directory": "packages/browser-sdk"
   },
-  "peerDependencies": {"react": "^19.0.0"},
-  "peerDependenciesMeta": {"react": {"optional": true}}
+  "keywords": [
+    "nervos",
+    "ckb",
+    "fiber",
+    "wallet",
+    "sync",
+    "backup"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "react",
+    "relay",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/sdk/index.d.ts",
+      "import": "./dist/sdk/index.js"
+    },
+    "./sync": {
+      "types": "./dist/sdk/sync.d.ts",
+      "import": "./dist/sdk/sync.js"
+    },
+    "./relay": {
+      "types": "./relay/index.d.ts",
+      "import": "./relay/index.js"
+    },
+    "./fiber-testnet": {
+      "types": "./dist/sdk/fiber-testnet.d.ts",
+      "import": "./dist/sdk/fiber-testnet.js"
+    },
+    "./fiber-wasm": {
+      "types": "./dist/sdk/fiber-wasm.d.ts",
+      "import": "./dist/sdk/fiber-wasm.js"
+    },
+    "./react": {
+      "types": "./react/index.d.ts",
+      "import": "./react/index.js"
+    }
+  },
+  "dependencies": {
+    "@noble/secp256k1": "2.3.0",
+    "yaml": "^2.8.1"
+  },
+  "peerDependencies": {
+    "@nervosnetwork/fiber-js": "0.10.1",
+    "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@nervosnetwork/fiber-js": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

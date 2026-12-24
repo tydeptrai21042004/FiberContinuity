@@ -6,7 +6,7 @@ import type { FiberSnapshot, RecoveryArchive, RecoveryPreflight, RecoveryReport,
 
 export { ContinuityError, parseArchive, MAX_ARCHIVE_JSON_BYTES };
 export type { FiberSnapshot, RecoveryArchive, RecoveryPreflight, RecoveryReport, RecoveryProgressCallback };
-export const SDK_VERSION = '1.1.0';
+export const SDK_VERSION = '1.2.0';
 export type RecoveryMode = 'simulation' | 'testnet-observation';
 export interface RuntimeSupport { mode: RecoveryMode; recoveryEnabled: boolean; reason: string }
 export interface RecoveryClient {

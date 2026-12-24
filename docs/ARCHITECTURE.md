@@ -1,4 +1,4 @@
-# Architecture (v1.4.0)
+# Architecture (v1.6.0)
 
 ## Wallet-view synchronization
 

@@ -1,14 +1,15 @@
-import {chromium} from 'playwright';
+import {chromium,webkit} from 'playwright';
+const engine=process.env.FC_BROWSER==='webkit'?webkit:chromium;
 import assert from 'node:assert/strict';
 import {startSyncTestServer} from './sync-test-server.mjs';
 const server=await startSyncTestServer({compiled:process.env.FC_SYNC_COMPILED});
 let browser;
 const check=label=>console.log('PASS: '+label);
 try{
-  browser=await chromium.launch({headless:true,...(process.env.FC_CHROMIUM_EXECUTABLE?{executablePath:process.env.FC_CHROMIUM_EXECUTABLE}:{})});
+  browser=await engine.launch({headless:true,...(process.env.FC_CHROMIUM_EXECUTABLE?{executablePath:process.env.FC_CHROMIUM_EXECUTABLE}:{})});
   const ctx=await browser.newContext({viewport:{width:1280,height:900}}), mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const a=await ctx.newPage(),b=await mobile.newPage();const errors=[],external=[];
-  for(const page of [a,b]){page.on('pageerror',e=>errors.push(e.message));page.on('request',req=>{if(!req.url().startsWith(server.url))external.push(req.url());});}
+  for(const page of [a,b]){page.on('pageerror',e=>errors.push(e.message));page.on('request',req=>{if(!req.url().startsWith(server.url)&&!req.url().startsWith('blob:'+server.url))external.push(req.url());});}
   const el=(page,name)=>page.locator('[data-el="'+name+'"]'),act=(page,name)=>page.locator('[data-act="'+name+'"]');
   const contains=async(page,name,value)=>page.waitForFunction(({name,value})=>document.querySelector('[data-el="'+name+'"]')?.textContent?.includes(value),{name,value},{timeout:30000});
   await a.goto(server.url);await act(a,'sample').click();await contains(a,'balance','125.00000000');
@@ -18,9 +19,9 @@ try{
   await b.goto(server.url);await el(b,'invite').fill(link.replace(server.url,'https://foreign.example'));const before=server.requests().length;await act(b,'join').click();await contains(b,'notice','this wallet site');assert.equal(server.requests().slice(before).filter(x=>x.action==='read').length,0);check('foreign pairing origin rejected without relay request');
   await b.goto(link);await b.waitForFunction(()=>!location.hash.includes('fc-sync'));assert(!b.url().includes('#fc-sync'));await act(b,'join').click();await contains(b,'balance','125.00000000');assert(await act(b,'real-testnet').isDisabled());check('mobile private pairing and read-only controls');
   const password='test-only local phrase';
-  await b.locator('summary').click();await el(b,'bookmarkPass').fill(password);await act(b,'remember').click();await contains(b,'notice','Encrypted read-only link saved');
+  await b.locator('summary',{hasText:'Remember this companion'}).click();await el(b,'bookmarkPass').fill(password);await act(b,'remember').click();await contains(b,'notice','Encrypted read-only link saved');
   const raw=await b.evaluate(()=>localStorage.getItem('fc.sync.encrypted-companion.v1'));assert(raw&&!raw.includes(password)&&new URL(link).hash.slice(9).split('.').every(secret=>!raw.includes(secret)));assert.equal(await el(b,'bookmarkPass').inputValue(),'');check('opt-in encrypted bookmark, cleared passphrase');
-  await b.reload();await b.locator('summary').click();await el(b,'bookmarkPass').fill('incorrect password');await act(b,'resume').click();await contains(b,'notice','Could not unlock');await contains(b,'role','Primary');check('wrong passphrase after reload blocked');
+  await b.reload();assert(await el(b,'bookmarkPass').isVisible(),'Unlock field must be open for a returning companion');await el(b,'bookmarkPass').fill('incorrect password');await act(b,'resume').click();await contains(b,'notice','Could not unlock');await contains(b,'role','Primary');check('wrong passphrase after reload blocked');
   await el(b,'bookmarkPass').fill(password);await act(b,'resume').click();await contains(b,'role','Companion');await contains(b,'balance','125.00000000');check('companion reconnect after reload with passphrase');
   await create('Tablet');await create('Laptop');await create('Spare');assert(await act(a,'pair').isDisabled());await contains(a,'deviceCount','4 shared links');check('four link cap enforced');
   server.setOnline(false);await act(a,'revoke-all').click();await contains(a,'notice','could not be revoked');await contains(a,'deviceCount','4 shared links');check('failed bulk revocation keeps credentials for retry');

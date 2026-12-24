@@ -1,12 +1,10 @@
-# Spark Program roadmap
+# Roadmap
 
-Current application: v1.4.0. This roadmap separates implementation, local validation and committee acceptance.
+| Period | Goal | Code | Proof still needed |
+| --- | --- | --- | --- |
+| 25–31 Dec | Sync works for real | Done | Relay restored; live check green for 3 days |
+| 1–7 Jan | Reliable on real devices | Done | Phone results and videos |
+| 8–14 Jan | Recovery and migration | Done | 10 runs with the public Testnet RPC |
+| 15–21 Jan | SDK and demo | Done | npm release; trial with an outside developer; final demo |
 
-| Milestone | Delivered in current source | Remaining acceptance evidence |
-| --- | --- | --- |
-| Week 1 — Wallet and runtime | Responsive wallet, public CKB observation, precise Fiber 0.10.1 artifact, safety gates, build and browser regression | New Vercel deployment and exact-source hosted Testnet result |
-| Week 2 — Multi-device continuity | Encrypted read-only links, local QR, optional encrypted companion reconnect, rate limits, expiry, revocation, local Redis Lua tests | Physical desktop/phone, live production Upstash, new GitHub Actions artifact |
-| Week 3 — Testnet recovery and migration | Experimental zero-channel lab and prior historical local full cycle | Fresh v1.4.0 disposable recovery, clean independent browser/profile target, controlled handover feasibility |
-| Week 4 — SDK and final demonstration | Installable SDK preview, typed APIs, simulation consumer, examples and guides | Independent real-runtime consumer validation if feasible, owner-approved license, final release and committee review |
-
-No funded-channel recovery, mainnet operation, cross-version migration, simultaneous node signing or automatic primary failover is promised by the current release. If upstream lifecycle and storage guarantees are insufficient, retain the fail-closed gate and document the limitation. See [acceptance checklist](RELEASE_ACCEPTANCE.md).
+Current proof is listed in [acceptance](RELEASE_ACCEPTANCE.md). Mainnet, funded channels and several active nodes are outside this project.

@@ -1,3 +1,5 @@
+> **Historical record of an earlier version.** Current status: [acceptance](RELEASE_ACCEPTANCE.md).
+
 # Week 2 — Reliable Multi-Device Continuity (v1.4.0)
 
 Date: 2026-12-20. Base: FiberContinuity v1.3.1. Week 1 remains intact; no GitHub push or production deployment has been made from this workspace.

@@ -384,13 +384,13 @@ export default function App() {
 
       <div className="shell">
         <aside className="sidebar" aria-label="Application navigation">
-          <nav>
+          {!(companion && view === "wallet") && <nav>
             {navigation.filter(item => view !== "wallet" || ["wallet", "overview", "real-testnet"].includes(item.id)).map((item) => (
               <button key={item.id} className={view === item.id ? "active" : ""} type="button" disabled={companion && item.id !== "wallet"} onClick={() => setView(item.id)}>
                 <strong>{item.label}</strong><small>{item.description}</small>
               </button>
             ))}
-          </nav>
+          </nav>}
           {view !== "wallet" && <div className="sidebar-status">
             <span>Environment</span><strong>Deterministic testnet</strong>
             <span>Adapter</span><strong>{snapshot?.adapter ?? "Inspecting…"}</strong>

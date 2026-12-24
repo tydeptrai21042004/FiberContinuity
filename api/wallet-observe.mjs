@@ -1,4 +1,7 @@
 import { checkPublicTestnet, decodeTestnetLock } from '../server/ckbMonitor.mjs';
+import { clientAddress } from '../server/syncRelay.mjs';
+import { observeGuard } from '../server/observeGuard.mjs';
+const guard = observeGuard();
 export const config = { maxDuration: 30 };
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','no-store, max-age=0');
@@ -10,6 +13,7 @@ export default async function handler(req,res) {
   let body;try{body=typeof req.body==='string'?JSON.parse(req.body):req.body;}catch{return res.status(400).json({error:'Invalid request'});}
   const address=body?.address;
   try { decodeTestnetLock(address); } catch {return res.status(400).json({error:'Enter a valid full CKB Testnet address'});}
-  try { return res.status(200).json(await checkPublicTestnet({address,maxPages:2})); }
+  if(!guard.allow(clientAddress(req.headers))){res.setHeader('Retry-After','60');return res.status(429).json({error:'Too many balance requests; try again in a minute',now:Date.now()});}
+  try { return res.status(200).json({...await guard.share(address,()=>checkPublicTestnet({address,maxPages:2})),now:Date.now()}); }
   catch { return res.status(503).json({error:'CKB Testnet observation unavailable'}); }
 }

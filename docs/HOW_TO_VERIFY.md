@@ -1,21 +1,25 @@
-# Verification guide (v1.4.0)
+# Verification guide (v1.6.0)
 
-## Local matrix
-
-Install dependencies using Node.js 22 or 24 and the committed lockfile.
+## Everything, locally
 
 ```bash
-npm ci --no-audit --no-fund
-npm run verify:week2
+npm ci
 npx playwright install chromium
-npm run verify:week2 -- --browser
-# Optional: disposable loopback Redis service running; default port 6379
-npm run verify:week2 -- --browser --redis
+# with a disposable Redis on 127.0.0.1:6379 (or FC_REDIS_PORT)
+npm run verify:all
 ```
 
-Use `FC_CHROMIUM_EXECUTABLE` for an existing compatible local Chromium and `FC_REDIS_PORT` for an alternate loopback Redis port. Do not disable TLS verification. On CI use `npx playwright install --with-deps chromium`.
+This writes `evidence/runs/verify-all.json`. Never point it at a production Redis.
 
-The runner writes `evidence/runs/week2-verification.json` with command outcomes, exact source fingerprint, scope and verdict. It returns nonzero when a required step fails. For granular commands consult [validation](SYNC_VALIDATION.md), [Week 1](WEEK1_V131.md) and [Week 2](WEEK2_V140.md).
+| Command | Proves |
+| --- | --- |
+| `npm run test:reliability` | 16 real-world conditions: wrong clocks, reload, background tab, outage, network switch |
+| `npm run test:migration` | 10 moves of a real Fiber node between two browsers, with bad inputs and interruptions |
+| `npm run test:production-stack` | The production bundle, real API functions, real Redis and the headers from `vercel.json` work together |
+| `npm run test:chaos` | 60 sessions over a network that drops, delays and duplicates requests never go back to old data and always catch up |
+| `npm run test:ui` | What people see at each step on a phone and a laptop, text contrast, and layout from 320 to 1440 px |
+| `npm run test:quickstart` | The quickstart works exactly as written in an empty folder |
+| `npm run check:live-relay` | Pairing works on the deployed site |
 
 ## Hosted verification
 

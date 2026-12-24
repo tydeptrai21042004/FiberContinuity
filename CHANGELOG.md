@@ -1,3 +1,50 @@
+## v1.6.0 (unreleased)
+
+**Interface**
+- Opening a pairing link shows one question, "Connect this device?". Before, a phone showed the normal start page.
+- A connected device shows only what it can use, instead of a page of disabled controls.
+- Results and errors appear on screen for a few seconds. Before, they were at the bottom of the page.
+- Balances use thousands separators; the exact fraction stays visible.
+- A returning user finds the unlock field at the top.
+
+**New**
+- Each link shows "Not opened yet", "Viewing now" or "Last viewed". SDK: `lastSeenAt`.
+- Recent balance changes on every device.
+- Share button on devices that have a system share sheet.
+- A notice when device pairing is unavailable, before someone tries it.
+- `npm run test:ui` checks these journeys, text contrast and layout.
+
+## v1.5.1 (unreleased)
+
+- Fixed: the live pairing check compared field order and would have failed on a healthy site.
+- One lost request no longer hides the balance; retries wait at most 15 seconds instead of 30.
+- The public balance endpoint shares identical lookups and limits each network address.
+- After a move, the old browser can be told to refuse the node (`retire()`).
+- Self-hosted relays answer cross-origin preflight requests for listed sites.
+- New tests: production-like stack, and random network faults.
+- Test runner updated; `npm audit` reports no known vulnerabilities.
+
+## v1.5.0, SDK 1.2.0 (unreleased)
+
+**Fixed**
+- Pairing failed or looked stale when device clocks differed. All devices now use the relay's time.
+- One caller could block link creation for everyone. Creation is now limited per network address.
+- Reloading the source left links that nobody could revoke. They can be protected with a passphrase; otherwise they are revoked on close.
+- A hidden source tab fell to about one update a minute. Updates now run from a worker, and companions see "Source in background".
+- After a network switch, requests could hang for up to 9 seconds.
+- A node restore interrupted after the empty database was created could never be completed.
+- A wrong node key was only noticed after data had been written.
+- Long balances broke across two lines.
+
+**Added**
+- `/api/health`, clear relay error codes, support for `KV_REST_API_*` variables, and a live pairing check every 6 hours.
+- A balance change is published at once.
+- Two-browser node migration test with bad inputs and three interruption points.
+- SDK: `/sync`, `/relay`, `/fiber-testnet`, `CompanionView`. Quickstart that is tested as written. MIT license.
+
+**Changed**
+- Old patch notes and manifests moved to `docs/history`.
+
 ## v1.4.0 — Week 2 multi-device reliability (2026-12-20)
 
 - Local private QR pairing, same-origin validation and immediate hash scrubbing, including same-tab navigation.
@@ -18,7 +65,7 @@
 
 ## v1.0.0 — Hosted testnet monitoring and safe browser smoke
 
-See [RELEASE_NOTES_V10.md](RELEASE_NOTES_V10.md). Adds public-address watch-only monitor, protected daily Vercel Cron, secret-protected redacted evidence logs, and GitHub-hosted Chromium test automation. The hosted full-cycle test deletes only its newly-created zero-channel disposable profile; it never handles funded channels or existing user storage.
+See [RELEASE_NOTES_V10.md](docs/history/RELEASE_NOTES_V10.md). Adds public-address watch-only monitor, protected daily Vercel Cron, secret-protected redacted evidence logs, and GitHub-hosted Chromium test automation. The hosted full-cycle test deletes only its newly-created zero-channel disposable profile; it never handles funded channels or existing user storage.
 
 ## v0.9.0 — Testnet readiness, atomic deletion guard and evidence
 

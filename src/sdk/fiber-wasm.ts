@@ -15,7 +15,7 @@ export function getRuntimeSupport(version: string) {
     reason: version === '0.9.1'
       ? 'Fiber JS 0.9.1 has no verified completed-writes shutdown barrier.'
       : version === '0.10.1'
-        ? 'The upgraded lab uses the upstream shutdown fix; independent real SDK recovery is not yet validated.'
+        ? 'This observer is read-only. Use @fibercontinuity/browser-sdk/fiber-testnet for stopped zero-channel Testnet recovery.'
         : 'This exact runtime artifact and storage contract have not been validated.'});
 }
 /** Read-only inspection of a developer-owned Testnet provider. Never exports or mutates its database.

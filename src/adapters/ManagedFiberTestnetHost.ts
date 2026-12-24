@@ -15,7 +15,8 @@ import { FiberJsAdapter } from "./FiberJsAdapter";
 import { IndexedDbColdStore } from "./IndexedDbColdStore";
 import { assertFiber0101StorageContract } from "./Fiber0101StorageContract";
 import { createIndexedDbColdHooks, type ColdFiberHost } from "./createIndexedDbColdHooks";
-import { assertStartAllowed } from "../core/coldRecoveryJournal";
+import { nodeIdFromSecret, secretMatchesNode } from "../core/nodeIdentity";
+import { assertNotMoved, assertStartAllowed, markNodeMoved } from "../core/coldRecoveryJournal";
 import { assertSafeRpcUrl, verifyCkbTestnetRpc, type TestnetRpcCheck } from "../core/testnetReadiness";
 
 export const PINNED_FIBER_VERSION = "0.10.1";
@@ -137,6 +138,7 @@ export class ManagedFiberTestnetHost implements ColdFiberHost {
   /** Discover only an unambiguously new, solely host-owned IndexedDB profile. */
   async start(recoveryRestart = false): Promise<FiberSnapshot> {
     requireBrowser();
+    assertNotMoved(nodeIdFromSecret(this.fiberKey));
     assertStartAllowed(this.prefix, recoveryRestart);
     if (this.fiber) throw new Error("Node already running.");
     if (this.coldLeaseRelease) throw new Error("Cold recovery lease is active.");
@@ -235,6 +237,12 @@ export class ManagedFiberTestnetHost implements ColdFiberHost {
     // No pre-stop inspection means no backup or restore authorization.
     if (inspectFailure) throw new Error(`Fiber stopped, but final channel inspection failed; cold backup is BLOCKED: ${String(inspectFailure)}`);
     // A resolved stop is required. Funded restores remain disabled.
+  }
+  /** Call on the OLD device after a move. Applies to the key, so a new profile name does not get past it. */
+  retire(): void {
+    if (this.fiber) throw new Error("Stop the node before marking it as moved.");
+    markNodeMoved(nodeIdFromSecret(this.fiberKey));
+    this.lossSimulationPermitted = false;
   }
   /** Quiescent cold mode is never entered implicitly by preflight. */
   async acquireExclusiveRecoveryLease(): Promise<() => Promise<void>> {
@@ -348,6 +356,10 @@ export class ManagedFiberTestnetHost implements ColdFiberHost {
     if (snapshot.network !== "testnet" || snapshot.adapter !== "fiber-js" ||
         snapshot.networkIdentity !== this.networkIdentity || snapshot.fiberVersion !== PINNED_FIBER_VERSION ||
         typeof snapshot.nodeId !== "string" || !snapshot.nodeId) throw new Error("Cold recovery source is incompatible with this pinned testnet configuration.");
+    // A mistyped key must fail here, before anything is written on the new device.
+    if (!secretMatchesNode(this.fiberKey, snapshot.nodeId)) {
+      throw new Error("The Fiber identity secret does not belong to the node in this archive. Nothing was written.");
+    }
     this.ensureNoChannels(snapshot);
     // Validation does not touch storage; no Fiber worker is started here.
     const json = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) as { database?: string };

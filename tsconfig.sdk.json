@@ -5,5 +5,5 @@
     "skipLibCheck": true, "types": [], "declaration": true,
     "rootDir": "src", "outDir": "packages/browser-sdk/dist", "noEmitOnError": true
   },
-  "files": ["src/sdk/index.ts", "src/sdk/fiber-wasm.ts"]
+  "files": ["src/sdk/index.ts", "src/sdk/fiber-wasm.ts", "src/sdk/sync.ts", "src/sdk/fiber-testnet.ts"]
 }

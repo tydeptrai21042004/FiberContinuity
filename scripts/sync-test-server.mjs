@@ -16,12 +16,12 @@ export async function startSyncTestServer({compiled,port=0}={}) {
         if(req.method!=='POST')return send(405,{error:'POST required'});let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>32768)return send(413,{error:'too large'});}const input=JSON.parse(raw);
         if(path==='/api/sync'){requests.push({action:input.action,body:input});if(!online)return send(503,{error:'Fixture relay offline'});if(readStatus&&input.action==='read')return send(readStatus,{error:'Fixture read failure'});const r=await handleRelay(input,store);return send(r.status,r.body);}
         if(input.address!==settings.watchedAddress)return send(400,{error:'Invalid fixture address'});
-        return send(200,{address:input.address,network:'ckb_testnet',synced:true,complete:true,capacityCKB:balance,at:new Date().toISOString()});
+        return send(200,{address:input.address,network:'ckb_testnet',synced:true,complete:true,capacityCKB:balance,at:new Date().toISOString(),now:Date.now()});
       }
       if(path==='/')return send(200,`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wallet browser fixture</title><link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/wallet.css"></head><body><div style="max-width:1100px;margin:12px auto;padding:10px;color:#f4cd74;font-family:system-ui">LOCAL TEST FIXTURE · simulated RPC capacity, not live Testnet evidence.</div><main id="root" style="max-width:1100px;margin:0 auto;padding:16px"></main><script type="importmap">{"imports":{"qrcode-generator":"/qr-library.mjs"}}</script><script type="module">import {mountWallet} from '/wallet/workspace.js'; mountWallet(document.querySelector('#root'),{defaultAddress:${JSON.stringify(settings.watchedAddress)},getNode:()=>null,navigate:()=>{}});</script></body></html>`,'text/html');
       if(path==='/base.css'||path==='/wallet.css')return send(200,await readFile(new URL(path==='/base.css'?'../src/styles.css':'../src/wallet/wallet.css',import.meta.url)),'text/css');
       if(path==='/qr-library.mjs')return send(200,await readFile(new URL('../node_modules/qrcode-generator/dist/qrcode.mjs',import.meta.url)),'text/javascript');
-      if(['/wallet/workspace.js','/wallet/observation.js','/sync/protocol.js','/sync/reliability.js','/sync/bookmark.js','/sync/qr.js'].includes(path))return send(200,await readFile(resolve(compiled,'.'+path)),'text/javascript');
+      if(['/wallet/workspace.js','/wallet/observation.js','/wallet/amount.js','/sync/protocol.js','/sync/reliability.js','/sync/bookmark.js','/sync/qr.js','/sync/clock.js','/sync/source-vault.js','/sync/ticker.js'].includes(path))return send(200,await readFile(resolve(compiled,'.'+path)),'text/javascript');
       return send(404,{error:'Not found'});
     }catch{return send(500,{error:'Fixture failed'});}
   });

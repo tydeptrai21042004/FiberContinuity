@@ -1,4 +1,4 @@
-import { createElement as h, useRef, useState } from 'react';
+import { createElement as h, useCallback, useRef, useState, useSyncExternalStore } from 'react';
 import { isSafePreflight, MAX_ARCHIVE_JSON_BYTES, parseArchive, publicRecoverySummary } from '../dist/sdk/index.js';
 
 /** Drop-in UI. The host owns the client and its lifecycle; remount when replacing it. */
@@ -43,4 +43,18 @@ export function FiberRecoveryPanel({client}) {
     })},'Confirm restore')),
     h('p', {role:'status','aria-live':'polite'},busy?'Working…':status),
     summary && h('pre',null,JSON.stringify(summary,null,2)));
+}
+
+/** Live state of a companion made with createSyncCompanion(). The host owns and closes the companion. */
+export function useCompanion(companion) {
+  return useSyncExternalStore(useCallback(notify => companion.subscribe(notify), [companion]), companion.state, companion.state);
+}
+const LABEL = {connecting:'Connecting…', synced:'Live', 'source-background':'Live · source in background', 'source-stale':'Source is not updating', offline:'Offline, retrying…', ended:'Link expired or revoked'};
+/** Minimal read-only wallet view. The balance is hidden whenever it is too old to trust. */
+export function CompanionView({companion}) {
+  const {status, view} = useCompanion(companion);
+  return h('section', {'aria-label':'Companion wallet view'},
+    h('p', {role:'status', 'data-status':status}, LABEL[status]),
+    h('p', {'data-balance':''}, view?.balanceState === 'fresh' && view.capacityCKB !== null ? `${view.capacityCKB} CKB` : '—'),
+    view?.address ? h('code', {style:{overflowWrap:'anywhere'}}, view.address) : null);
 }

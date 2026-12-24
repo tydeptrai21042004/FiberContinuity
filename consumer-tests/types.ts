@@ -5,3 +5,9 @@ const archive: Promise<RecoveryArchive> = client.createBackup('example-password'
 const options: TestnetObserverOptions = {fiber:{async invokeCommand(){return null;}},version:'0.9.1',networkIdentity:'testnet-example'};
 const observer: RecoveryClient = createTestnetObserver(options);
 void archive; void observer;
+import {createSyncSource, createSyncCompanion, type SyncSource, type CompanionState} from '@fibercontinuity/browser-sdk/sync';
+import {createNodeRelay, memoryStore} from '@fibercontinuity/browser-sdk/relay';
+declare const view: Parameters<typeof createSyncSource>[0]['getView'];
+const source: SyncSource = createSyncSource({getView: view});
+const state: CompanionState = createSyncCompanion({invitation: '#fc-sync='}).state();
+void source; void state; void createNodeRelay({store: memoryStore()});

@@ -1,12 +1,21 @@
 # Integration guide
 
-1. Install the versioned tarball in a fresh app (QUICKSTART). Run the simulation and verify the negative tests before touching Fiber.
-2. Keep one recovery client per app instance. The core orchestrator uses an exclusive operation lock and revalidates target at restore. Do not implement an alternative mutation path in the UI.
-3. For a developer-owned isolated Testnet provider, use `createTestnetObserver` with the exact runtime version, independently verified network identity, and a provider implementing `invokeCommand`. Verify the CKB RPC with `verifyCkbTestnetRpc`; this does not itself prove the provider is attached to that RPC. No private key is supplied to the SDK.
-4. Serve HTTPS (localhost for development) with COOP `same-origin` and COEP `require-corp`; check all workers, WASM, assets and RPC CORS. Call `inspectBrowserRecoveryReadiness()` before starting the real runtime.
-5. Treat any unavailable channel enumeration as unknown, not zero. The current SDK intentionally exposes read-only real observation. The current app pins 0.10.1 in its experimental lab; see [current runtime validation](COMPATIBILITY.md). The upstream shutdown fix is available, but SDK real recovery remains disabled until independently validated.
-6. For a future real recovery release, pin exact JS/WASM artifact hash/source and dependency lockfile, validate upstream PR #1699 shutdown semantics, create a separate reviewed adapter for its storage schema, require verified writer fencing and an exclusive lease throughout checkpoint/restore, authenticate metadata, reject any nonempty or ambiguous target and any source with funded/active or unenumerated channels. The original node must remain stopped. Check restored bytes before restart, then verify isolated node identity and document observation limitations. Do not enable the SDK runtime gate until independently reproducible browser evidence passes. Never implement a caller-provided `force` flag or a version-only bypass.
-7. Independently exercise a source profile and clean target profile with the same supported network/config and retained identity keys (kept separately and securely if not part of the native archive). Test wrong passwords, tampering, mismatches, occupied targets, concurrent tabs, interrupted restore and unavailable observation. On uncertain state, leave the target quarantined.
-8. Publish only minimal evidence. No passwords, private keys, native dumps, raw RPC error text or full archives. A simulation test is not a real Testnet result.
+Start with the [quickstart](QUICKSTART.md); each command and file in it is tested.
 
-See TECHNICAL_PITFALLS, COMPATIBILITY, TROUBLESHOOTING, and the existing SECURITY document.
+## Sync
+
+- Build `getView()` from data the user already sees. Only the documented fields are sent; anything else is dropped.
+- Call `publish()` when data changes. Close the source with `close()` when the user signs out: it revokes every link.
+- Never log or store the link. It is the read permission.
+- Show `status`, and show nothing instead of an old balance when `view` is `null`.
+- Run your own relay with `redisStore()`. `memoryStore()` loses links on restart and does not work across serverless instances.
+
+## Moving a node
+
+- Serve the page over HTTPS with COOP `same-origin` and COEP `require-corp`.
+- Only stopped Testnet nodes with zero channels, Fiber JS 0.10.1. Do not add a "force" option.
+- Tell users to keep the profile name and both keys apart from the archive. The archive cannot be used without them.
+- `restore()` can be called again after a crash. If it reports `TARGET_OCCUPIED`, choose a new browser profile; do not delete data to get past it.
+- Never start the old node again after a move. See the [decision note](MIGRATION_DECISION.md).
+
+More: [pitfalls](TECHNICAL_PITFALLS.md) · [compatibility](COMPATIBILITY.md) · [troubleshooting](TROUBLESHOOTING.md) · [security](SECURITY.md)

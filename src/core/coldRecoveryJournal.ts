@@ -95,6 +95,14 @@ export function recordColdRestart(profile: string, storage: JournalStorage = loc
   return next;
 }
 
+const movedKey = (nodeId: string) => `fiber-continuity-moved:${nodeId.replace(/^0x/i, "").toLowerCase()}`;
+/** Records that this identity now lives on another device, so this browser refuses to start it again. */
+export function markNodeMoved(nodeId: string, storage: JournalStorage = localStorage): void { storage.setItem(movedKey(nodeId), new Date().toISOString()); }
+/** Covers this browser only: other devices, or cleared site data, are not protected. */
+export function assertNotMoved(nodeId: string, storage: JournalStorage = localStorage): void {
+  if (storage.getItem(movedKey(nodeId)) !== null) throw new Error("This node was moved to another device. Starting it here too could corrupt its state.");
+}
+
 export function assertStartAllowed(profile: string, recoveryRestart = false, storage: JournalStorage = localStorage): void {
   const j = readColdJournal(profile, storage);
   if (!j || j.stage === "restart-verified") {

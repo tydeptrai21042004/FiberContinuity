@@ -10,7 +10,7 @@ const password='synthetic local password';
 const origin='https://wallet.example';
 const view={observedAt:new Date().toISOString(),address:'ckt1example',capacityCKB:'0.00000000',balanceObservedAt:new Date().toISOString(),balanceState:'fresh',node:null};
 const setup=async(store=memoryStore())=>{const s=p.newPrimary(),call=(action,token,extra={})=>handleRelay({action,id:s.id,token,...extra},store);assert.equal((await call('create',s.writeToken,{readHash:await p.readHash(s)})).status,201);return {s,call};};
-test('backoff grows and is capped at 30 seconds',()=>{assert.deepEqual([1,2,3,4,5,100].map(n=>r.retryDelay(n)),[2500,5000,10000,20000,30000,30000]);});
+test('backoff grows and is capped at 15 seconds',()=>{assert.deepEqual([1,2,3,4,5,100].map(n=>r.retryDelay(n)),[2500,5000,10000,15000,15000,15000]);});
 test('HTTP 429 stays at 60 seconds',()=>assert.equal(r.retryDelay(1,429),60000));
 test('expiration accepts bounded future only',()=>{const now=Date.now();assert(r.expiryValid(now+1800000,now));for(const bad of [null,NaN,now-1,now+1900000,'1'])assert(!r.expiryValid(bad,now));});
 test('stale and future snapshots cannot be marked fresh',()=>{const now=Date.now();assert(r.freshSnapshot(new Date(now).toISOString(),now));for(const n of [-16000,16000])assert(!r.freshSnapshot(new Date(now+n).toISOString(),now));});
@@ -27,3 +27,26 @@ test('rate limit resets in a new window without extending expiry',async()=>{let 
 test('unexpected fields rejected rather than storing private data',async()=>{const{s,call}=await setup();assert.equal((await call('read',s.readToken,{key:s.key})).status,400);const e=await p.seal(s,1,view);assert.equal((await call('publish',s.writeToken,{envelope:{...e,privateKey:'synthetic'}})).status,400);});
 test('UTF-8 byte length enforced',async()=>{const{s,call}=await setup();assert.equal((await call('read',s.readToken,{junk:'😀'.repeat(9000)})).status,413);});
 test('API rejects malformed JSON and deceptive media types without storage',async()=>{const{default:handler}=await import('../api/sync.mjs');const response={code:0,setHeader(){},status(c){this.code=c;return this;},json(){return this;}};for(const [type,body,expected] of [['application/json','{',400],['application/jsonp','{}',415],['application/json',null,400]]){await handler({method:'POST',headers:{host:'example.test','content-type':type},body},response);assert.equal(response.code,expected);}});
+
+test('shared clock keeps the most precise reading and notices a changed device clock',async()=>{
+  const {RelayClock}=await import(pathToFileURL(join(process.env.FC_SYNC_COMPILED,'sync/clock.js')).href);
+  const T=1800000000000;let local=T;const c=new RelayClock(()=>local);
+  // Relay is 60 s ahead. A 4 s reply that was really answered at once reads 2 s wrong.
+  local=T+4000;c.observe(T+60000,T);assert.equal(c.offsetMs,58000);
+  c.observe(local+60000,local,local+40);assert(Math.abs(c.offsetMs-60000)<=20);
+  c.observe(local+60000,local,local+6000);assert(Math.abs(c.offsetMs-60000)<=20,'a slow reply must not replace a precise reading');
+  c.observe(local-30000,local,local+40);assert(Math.abs(c.offsetMs+30000)<=20,'a real clock change is adopted');
+  const kept=c.offsetMs;for(const [n,s,r] of [['x',1,2],[NaN,1,2],[T,local+5,local],[T,local,local+20000]])c.observe(n,s,r);assert.equal(c.offsetMs,kept);
+});
+
+test('presence: the source learns when a link is read, and its own checks do not count',async()=>{
+  let now=1800000000000;const {s,call}=await setup(memoryStore(()=>now));assert.equal((await call('status',s.writeToken)).body.seenAt,null);assert.equal((await call('status',s.readToken)).status,404);
+  assert.equal((await call('publish',s.writeToken,{envelope:await p.seal(s,1,view)})).body.seenAt,null);
+  await call('read',s.writeToken);assert.equal((await call('status',s.writeToken)).body.seenAt,null,'a refused read is not a view');
+  await call('read',s.readToken);now+=5000;const r=await call('status',s.writeToken);assert.deepEqual([r.body.seenAt,r.body.seq],[1800000000000,1]);
+});
+test('amounts keep full precision when formatted and compared',async()=>{
+  const w=await import(pathToFileURL(join(process.env.FC_SYNC_COMPILED,'wallet/amount.js')).href);
+  assert.deepEqual(w.splitAmount('12345678901234567890.12345678'),['12,345,678,901,234,567,890','.12345678']);assert.deepEqual(w.splitAmount('0.00000000'),['0','.00000000']);
+  assert.equal(w.amountChange('10000.00000000','10250.50000000'),'+250.5');assert.equal(w.amountChange('1.00000000','0.99999999'),'−0.00000001');assert.equal(w.amountChange('0.00000000','1234567.00000000'),'+1,234,567');
+});
