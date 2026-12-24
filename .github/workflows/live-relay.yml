@@ -1,0 +1,35 @@
+name: Live pairing check
+
+# Creates, reads and revokes one random link on the deployed site.
+# A red run means device pairing is broken for real users, even if the other workflows are green.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  live-relay:
+    name: Create, read and revoke a link on the live site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      FIBER_CONTINUITY_URL: ${{ vars.FIBER_CONTINUITY_URL || 'https://fiber-continuity.vercel.app' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check the live relay (one retry for a transient network error)
+        run: node scripts/check-live-relay.mjs || (sleep 30 && node scripts/check-live-relay.mjs)
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: live-relay-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/runs/live-relay.json
+          if-no-files-found: warn
+          retention-days: 30
