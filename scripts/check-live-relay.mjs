@@ -15,7 +15,7 @@ export async function checkRelay(site, { fetcher = fetch, timeoutMs = 15_000 } =
   if (base.protocol !== 'https:' && !local) throw Error('Use the HTTPS address of the deployment');
   const id = hex(16), write = hex(32), read = hex(32), steps = [];
   const envelope = { v: 1, seq: 1, iv: randomBytes(12).toString('base64'), data: randomBytes(48).toString('base64') };
-  let created = false, revoked = false, relayCode = null, clockSkewMs = null;
+  let created = false, revoked = false, relayCode = null, storage = null, clockSkewMs = null;
   async function request(path, init) {
     const started = Date.now();
     try {
@@ -23,6 +23,7 @@ export async function checkRelay(site, { fetcher = fetch, timeoutMs = 15_000 } =
       const body = await res.json().catch(() => ({}));
       const code = body?.code ?? body?.relay;
       if (typeof code === 'string' && /^RELAY_[A-Z_]{3,40}$/.test(code)) relayCode = code;
+      if (['redis', 'vercel-runtime-cache'].includes(body?.storage)) storage = body.storage;
       if (Number.isFinite(body?.now)) clockSkewMs = Math.round(body.now - (started + Date.now()) / 2);
       return { status: res.status, body, ms: Date.now() - started };
     } catch (error) { return { status: 0, body: {}, ms: Date.now() - started, error: error?.name || 'Error' }; }
@@ -43,10 +44,11 @@ export async function checkRelay(site, { fetcher = fetch, timeoutMs = 15_000 } =
     }
   } finally { if (created && !revoked) await call('revoke', write); }
   return { schema: 'fiber-continuity-live-relay-v1', site: base.origin, at: new Date().toISOString(), commit: process.env.GITHUB_SHA || null,
-    verdict: steps.length === 8 && steps.every(s => s.ok) ? 'passed' : 'failed', relayCode, clockSkewMs, steps };
+    verdict: steps.length === 8 && steps.every(s => s.ok) ? 'passed' : 'failed', relayCode, storage, clockSkewMs, steps };
 }
 const HELP = {
-  RELAY_NOT_CONFIGURED: 'No Redis credentials reach the function. In Vercel > Settings > Environment Variables set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN for Production, then redeploy.',
+  RELAY_NOT_CONFIGURED: 'No pairing storage reached the function. Deploy the latest version on Vercel; it uses the built-in Runtime Cache and needs no setup. Redis is optional.',
+  RELAY_STORAGE_ERROR: 'Pairing storage does not keep data. On the Hobby plan, check whether the monthly Runtime Cache allowance is used up (Vercel > Observability > Runtime Cache).',
   RELAY_BAD_URL: 'UPSTASH_REDIS_REST_URL must be the https:// REST address, not the redis:// address.',
   RELAY_STORAGE_AUTH: 'Upstash rejected the token. Copy the REST token again (not the read-only one) and redeploy.',
   RELAY_STORAGE_QUOTA: 'The Upstash plan limit is reached. Check usage in the Upstash console.',
@@ -57,6 +59,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   mkdirSync('evidence/runs', { recursive: true });
   writeFileSync('evidence/runs/live-relay.json', JSON.stringify(report, null, 2) + '\n');
   for (const s of report.steps) console.log(`${s.ok ? 'PASS' : 'FAIL'} ${s.name} (HTTP ${s.status}, ${s.ms} ms)`);
-  console.log(`Live relay ${report.verdict.toUpperCase()} on ${report.site}`);
+  console.log(`Live relay ${report.verdict.toUpperCase()} on ${report.site}${report.storage ? ` (storage: ${report.storage})` : ''}`);
   if (report.verdict !== 'passed') { console.error(HELP[report.relayCode] || 'Open Vercel > Logs, filter by /api/sync, and look for [FiberContinuity][sync-relay].'); process.exitCode = 1; }
 }

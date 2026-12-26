@@ -37,7 +37,7 @@ The balance is hidden whenever it is too old to trust. **Recent changes** lists 
 | Operation | Behavior |
 | --- | --- |
 | Balance check | About every 15 seconds, or on **Refresh observation** |
-| Publish | At once when the balance changes, otherwise about every 4 seconds |
+| Publish | At once when the balance changes, otherwise about every 8 seconds; every 12 seconds when nobody is viewing a link |
 | Companion poll | 2.5 seconds visible, 10 seconds hidden |
 | Reads / publishes | 60 each per link per minute |
 | Retries | One lost request is ignored; then every 5 to 15 seconds |

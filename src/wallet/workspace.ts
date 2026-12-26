@@ -1,4 +1,4 @@
-import { BOOKMARK_KEY, expiryValid, freshSnapshot, HIDDEN_POLL_MS, MAX_LINKS, ownInvitation, POLL_MS, PUBLISH_MS, retryDelay, staleLimit } from '../sync/reliability.js';
+import { BOOKMARK_KEY, expiryValid, freshSnapshot, HIDDEN_POLL_MS, LINK_TTL_MS, MAX_LINKS, ownInvitation, POLL_MS, PUBLISH_MS, retryDelay, staleLimit } from '../sync/reliability.js';
 import { CLOCK_SLACK_MS, inspectBookmark, saveBookmark, unlockBookmark } from '../sync/bookmark.js';
 import { drawInviteQr } from '../sync/qr.js';
 import { ago, amountChange, splitAmount } from './amount.js';
@@ -12,6 +12,10 @@ export interface WalletOptions { defaultAddress:string; initialInvitation?:strin
 const BALANCE_MS=15000;
 const blank=():WalletView=>({observedAt:new Date().toISOString(),address:'',capacityCKB:null,balanceObservedAt:null,balanceState:'idle',node:null});
 export const SEEN_NOW_MS=25_000;
+/** Heartbeat for links that nobody is viewing. Attempts run every 4 s, so 11 s means every 12 s: safely inside the 16 s stale limit. */
+export const IDLE_PUBLISH_MS=11_000;
+/** A new link stays on the fast heartbeat, so "Viewing now" appears soon after a scan. */
+const NEW_LINK_MS=2*60_000;
 const fmt=(s:string|null)=>s?new Date(s).toLocaleTimeString():'Not yet observed';
 export function mountWallet(root:HTMLElement, options:WalletOptions):()=>void {
   root.innerHTML=`<div class="fw-page">
@@ -137,10 +141,11 @@ export function mountWallet(root:HTMLElement, options:WalletOptions):()=>void {
     }catch(e){if(alive&&generation===watchGeneration&&!reader){view={...view,capacityCKB:null,balanceState:'unavailable',balanceObservedAt:null};notify('Observation unavailable. Check the address or connection and try again.',!asked);}}finally{observing=false;render();if(alive&&!reader&&generation!==watchGeneration&&view.address)void observe(true);}}
   function selectAddress(value:string){const address=value.trim();if(!/^ckt1[a-z0-9]+$/.test(address)||address.length>1023){notify('Enter a lowercase full CKB Testnet address beginning ckt1.');return;}watchGeneration++;view={...view,address,capacityCKB:null,balanceState:'idle',balanceObservedAt:null};lastObserve=0;addressInput.value=address;persist();render();void observe(true,true);}
   function currentView():WalletView {const node=observedNode();const fresh=view.balanceObservedAt&&isFreshObservation(view.balanceObservedAt,clock.now());return {...view,observedAt:clock.iso(),source:document.hidden?'background':'active',node,capacityCKB:fresh?view.capacityCKB:null,balanceState:!fresh&&view.balanceState==='fresh'?'unavailable':view.balanceState};}
+  function heartbeat(item:LinkItem):number{const now=clock.now(),viewed=item.seenAt!==null&&now-item.seenAt<SEEN_NOW_MS,isNew=now-(item.session.expiresAt-LINK_TTL_MS)<NEW_LINK_MS;return viewed||isNew?PUBLISH_MS:IDLE_PUBLISH_MS;}
   async function publishOne(item:LinkItem,force=false){
     const s=item.session;if((Date.now()<item.nextAttempt&&!(force&&item.failures===0))||s.expiresAt<=clock.now())return;
     const signal=netAbort.signal;
-    try{const e=await seal(s,++s.seq,currentView());if(!alive||!sessions.has(s.id))return;const reply=await relay('publish',s.id,s.writeToken,{envelope:e},signal);if(typeof reply.seenAt==='number')item.seenAt=reply.seenAt;item.state='Publishing · link ready';item.failures=0;item.nextAttempt=Date.now()+PUBLISH_MS;}
+    try{const e=await seal(s,++s.seq,currentView());if(!alive||!sessions.has(s.id))return;const reply=await relay('publish',s.id,s.writeToken,{envelope:e},signal);if(typeof reply.seenAt==='number')item.seenAt=reply.seenAt;item.state='Publishing · link ready';item.failures=0;item.nextAttempt=Date.now()+heartbeat(item);}
     catch(e){
       if(!alive)return;
       if(signal.aborted){item.failures=0;item.nextAttempt=0;return;}

@@ -8,6 +8,9 @@
 - A returning user finds the unlock field at the top.
 
 **New**
+- Device pairing works on Vercel without Redis: the built-in Runtime Cache is used when no Redis is set.
+- A storage outage no longer looks like a revoked link: devices wait and reconnect instead of disconnecting.
+- Less storage use: links nobody is viewing update every 12 seconds, and page visits share one health check.
 - Each link shows "Not opened yet", "Viewing now" or "Last viewed". SDK: `lastSeenAt`.
 - Recent balance changes on every device.
 - Share button on devices that have a system share sheet.

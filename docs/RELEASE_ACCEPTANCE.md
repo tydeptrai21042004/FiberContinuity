@@ -13,6 +13,7 @@ Status words: **Local** = proven by an automated test in this repository. **Live
 | Everything together under production headers | `test:production-stack` | Local: real functions and Redis |
 | Clear screens for first use, connecting and connected | `test:ui` | Local, automated; not a study with real users |
 | Source sees whether a link is in use | `test:ui`, `test:week2:redis` | Local |
+| Pairing without Redis, two separate server processes | `test:relay` | Local: real Vercel client, cache service stand-in |
 | Random network faults | `test:chaos` | Local |
 | Moved node cannot be started again in the old browser | `test:migration` | Local; that browser only |
 | Real zero-channel node moves from browser A to clean browser B | `test:migration`, 10 runs | Local: real Fiber WASM, CKB RPC stand-in |

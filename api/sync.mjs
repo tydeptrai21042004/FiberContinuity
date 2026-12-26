@@ -1,4 +1,5 @@
-import { clientAddress, handleRelay, redisStore } from '../server/syncRelay.mjs';
+import { clientAddress, handleRelay } from '../server/syncRelay.mjs';
+import { relayStore } from '../server/relayStore.mjs';
 export const config = { maxDuration: 15 };
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','no-store, max-age=0');
@@ -10,7 +11,7 @@ export default async function handler(req,res) {
   if(Number(req.headers['content-length']||0)>32768)return res.status(413).json({error:'Request too large'});
   let input;try{input=typeof req.body==='string'?JSON.parse(req.body):req.body;}catch{return res.status(400).json({error:'Invalid JSON'});}
   if(!input||typeof input!=='object'||Array.isArray(input))return res.status(400).json({error:'Invalid request'});
-  try {const result=await handleRelay(input,redisStore(),{client:clientAddress(req.headers)});if(result.status===429)res.setHeader('Retry-After','60');return res.status(result.status).json(result.body);}
+  try {const result=await handleRelay(input,relayStore(),{client:clientAddress(req.headers)});if(result.status===429)res.setHeader('Retry-After','60');return res.status(result.status).json(result.body);}
   catch (error) {
     const code=typeof error?.code==='string'&&/^RELAY_[A-Z_]{3,40}$/.test(error.code)?error.code:'RELAY_ERROR';
     console.error('[FiberContinuity][sync-relay]',JSON.stringify({at:new Date().toISOString(),code}));
