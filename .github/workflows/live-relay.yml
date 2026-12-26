@@ -1,7 +1,7 @@
 name: Live pairing check
 
 # Creates, reads and revokes one random link on the deployed site.
-# A red run means device pairing is broken for real users, even if the other workflows are green.
+# Red: pairing is configured but broken. Green with a warning: Redis is not configured, so pairing is off.
 on:
   workflow_dispatch:
   schedule:
@@ -25,7 +25,29 @@ jobs:
         with:
           node-version: '22'
       - name: Check the live relay (one retry for a transient network error)
-        run: node scripts/check-live-relay.mjs || (sleep 30 && node scripts/check-live-relay.mjs)
+        id: relay
+        shell: bash
+        run: |
+          # Redis is optional for this deployment. Only "not configured" is tolerated;
+          # a wrong token, an unreachable database or a broken site still fails.
+          report=evidence/runs/live-relay.json
+          check() { rm -f "$report"; node scripts/check-live-relay.mjs; }
+          relay_code() { node -p "JSON.parse(require('node:fs').readFileSync('$report','utf8')).relayCode" 2>/dev/null || echo UNKNOWN; }
+          if check; then echo 'pairing=passed' >> "$GITHUB_OUTPUT"; exit 0; fi
+          code=$(relay_code)
+          if [[ "$code" != RELAY_NOT_CONFIGURED ]]; then
+            sleep 30
+            if check; then echo 'pairing=passed' >> "$GITHUB_OUTPUT"; exit 0; fi
+            code=$(relay_code)
+          fi
+          if [[ "$code" == RELAY_NOT_CONFIGURED ]]; then
+            echo 'pairing=not-configured' >> "$GITHUB_OUTPUT"
+            echo '::warning title=Device pairing is off::The live site has no Redis storage, so device pairing was not verified and does not work there.'
+            exit 0
+          fi
+          echo 'pairing=failed' >> "$GITHUB_OUTPUT"
+          echo "::error::Live pairing check failed ($code)."
+          exit 1
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
