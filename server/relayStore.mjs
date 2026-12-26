@@ -4,6 +4,8 @@ import { CLIENT_CREATE_LIMIT, GLOBAL_CREATE_LIMIT, PUBLISH_LIMIT, READ_LIMIT, Re
 const SEEN_EVERY_MS = 10_000;
 // A cache miss can mean "revoked" or "cache not working". One small probe tells them apart; its result is reused.
 const PROBE_MISS_MS = 5_000, PROBE_HEALTH_MS = 30_000, RETRIES_PER_MINUTE = 120;
+// The cache can return the previous value for a moment after a change (seen on the live site). Look again before calling it a failure.
+const SETTLE_MS = 2_500;
 /**
  * Vercel's built-in Runtime Cache: shared by all function instances in one region, no account or variables.
  * Outside Vercel the library silently uses private memory, which two instances cannot share. Refuse that.
@@ -21,21 +23,27 @@ function counters() {
     const n = (counts.get(key) || 0) + 1; counts.set(key, n); return n > limit;
   };
 }
-const sharedCounters = counters(), sharedProbe = { okAt: -Infinity, running: null };
+const sharedCounters = counters(), sharedProbe = { okAt: -Infinity, running: null }, sharedRevoked = new Map();
 /**
  * Same contract as redisStore. A cache has no transactions, so a link is split into parts with one writer each:
- * "meta" is written once and deleted by revoke. A late publish can therefore never bring a revoked link back.
+ * "meta" is written once and replaced by a "revoked" mark. A late publish can therefore never bring a revoked link back.
  */
-export function cacheStore({ cache = runtimeCache(), now = Date.now, limited = sharedCounters, probeState = sharedProbe, retryMs = 150 } = {}) {
+export function cacheStore({ cache = runtimeCache(), now = Date.now, limited = sharedCounters, probeState = sharedProbe, revoked = sharedRevoked, retryMs = 150 } = {}) {
   const metaKey = id => `${id}:meta`, dataKey = id => `${id}:data`, seenKey = id => `${id}:seen`;
   const run = async work => { try { return await work(); } catch { throw new RelayStorageError('RELAY_STORAGE_ERROR'); } };
   const get = key => run(() => cache.get(key));
   const set = (key, value, ttl = TTL_SECONDS) => run(() => cache.set(key, value, { ttl, name: 'fc-sync' }));
   const left = meta => Math.max(1, Math.ceil((meta.expiresAt - now()) / 1000));
   // The library reports a timeout as a miss. Look again before telling a device that its link is gone.
+  async function settled(check) {
+    const until = Date.now() + SETTLE_MS; do { if (await check()) return; await sleep(retryMs); } while (Date.now() < until);
+    throw new RelayStorageError('RELAY_STORAGE_ERROR');
+  }
+  function noteRevoked(id, until) { for (const [k, t] of revoked) if (t <= now()) revoked.delete(k); revoked.set(id, until); }
   async function meta(id) {
+    if (revoked.has(id)) return null;
     for (let attempt = 0; ; attempt++) {
-      const m = await get(metaKey(id)); if (m) return m.expiresAt > now() ? m : null;
+      const m = await get(metaKey(id)); if (m) return !m.revoked && m.expiresAt > now() ? m : null;
       // Bounded, so requests for made-up links cannot keep functions waiting.
       if (attempt === 2 || limited('retry', RETRIES_PER_MINUTE, now())) break; await sleep(retryMs);
     }
@@ -47,7 +55,7 @@ export function cacheStore({ cache = runtimeCache(), now = Date.now, limited = s
     probeState.running ??= (async () => {
       const value = now() + Math.random(); await set('health', value, 60);
       // Another instance may write at the same moment, so any recent value proves that storage works.
-      const stored = await get('health'); if (typeof stored !== 'number' || Math.abs(stored - value) > 10_000) throw new RelayStorageError('RELAY_STORAGE_ERROR');
+      await settled(async () => { const stored = await get('health'); return typeof stored === 'number' && Math.abs(stored - value) < 10_000; });
       probeState.okAt = now();
     })().finally(() => { probeState.running = null; });
     await probeState.running;
@@ -84,10 +92,12 @@ export function cacheStore({ cache = runtimeCache(), now = Date.now, limited = s
       return { expiresAt: m.expiresAt, seq: data?.seq ?? 0, seenAt: seen ?? null };
     },
     async revoke(id, hash) {
-      if (!await owned(id, 'writeHash', hash)) return 'missing';
-      await run(() => cache.delete(metaKey(id)));
+      const m = await owned(id, 'writeHash', hash); if (!m) return 'missing';
+      // A mark, not a deletion: a missing entry could also mean that a read timed out.
+      await set(metaKey(id), { revoked: true, expiresAt: m.expiresAt }, left(m));
       // Never report "revoked" while the link still works.
-      if (await get(metaKey(id))) throw new RelayStorageError('RELAY_STORAGE_ERROR');
+      await settled(async () => (await get(metaKey(id)))?.revoked === true);
+      noteRevoked(id, m.expiresAt);
       await run(() => Promise.all([cache.delete(dataKey(id)), cache.delete(seenKey(id))])); return 'ok';
     },
     // Runs on every page visit: at most one storage write per 30 seconds and function instance.

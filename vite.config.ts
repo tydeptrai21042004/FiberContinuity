@@ -20,7 +20,8 @@ export default defineConfig({
     format: "es"
   },
   optimizeDeps: {
-    exclude: ["@nervosnetwork/fiber-js"]
+    // @vercel/functions is server-only. Discovering it through /api would reload the page in development.
+    exclude: ["@nervosnetwork/fiber-js", "@vercel/functions"]
   },
   server: {
     headers: {

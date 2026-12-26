@@ -48,7 +48,7 @@ export async function checkRelay(site, { fetcher = fetch, timeoutMs = 15_000 } =
 }
 const HELP = {
   RELAY_NOT_CONFIGURED: 'No pairing storage reached the function. Deploy the latest version on Vercel; it uses the built-in Runtime Cache and needs no setup. Redis is optional.',
-  RELAY_STORAGE_ERROR: 'Pairing storage does not keep data. On the Hobby plan, check whether the monthly Runtime Cache allowance is used up (Vercel > Observability > Runtime Cache).',
+  RELAY_STORAGE_ERROR: 'Pairing storage did not confirm a change. Run the check again; if health also fails on the Hobby plan, check whether the monthly Runtime Cache allowance is used up (Vercel > Observability > Runtime Cache).',
   RELAY_BAD_URL: 'UPSTASH_REDIS_REST_URL must be the https:// REST address, not the redis:// address.',
   RELAY_STORAGE_AUTH: 'Upstash rejected the token. Copy the REST token again (not the read-only one) and redeploy.',
   RELAY_STORAGE_QUOTA: 'The Upstash plan limit is reached. Check usage in the Upstash console.',

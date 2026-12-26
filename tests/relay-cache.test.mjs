@@ -9,10 +9,17 @@ import { checkRelay } from '../scripts/check-live-relay.mjs';
 const hex = n => randomBytes(n).toString('hex'), sha = s => createHash('sha256').update(s).digest('hex');
 const envelope = seq => ({ v: 1, seq, iv: randomBytes(12).toString('base64'), data: randomBytes(48).toString('base64') });
 function fake() {
-  const data = new Map(); const c = { data, writes: 0, misses: 0, drop: false, stuck: false,
+  const data = new Map(); const c = { data, writes: 0, misses: 0, drop: false,
     async get(k) { if (c.misses > 0) { c.misses--; return null; } return structuredClone(data.get(k) ?? null); },
-    async set(k, v) { c.writes++; if (!c.drop) data.set(k, structuredClone(v)); }, async delete(k) { if (!c.stuck) data.delete(k); } };
+    async set(k, v) { c.writes++; if (!c.drop) data.set(k, structuredClone(v)); }, async delete(k) { data.delete(k); } };
   return c;
+}
+/** Like the live service: for a moment after a change, reads can still return the previous value. */
+function lagging(ms) {
+  const c = fake(), old = new Map(), { set, delete: remove, get } = c;
+  const note = k => { if (c.data.has(k)) old.set(k, { value: structuredClone(c.data.get(k)), until: Date.now() + ms }); };
+  c.set = async (k, v) => { note(k); return set(k, v); }; c.delete = async k => { note(k); return remove(k); };
+  c.get = async k => { const o = old.get(k); return o && Date.now() < o.until ? structuredClone(o.value) : get(k); }; return c;
 }
 async function link(store, client) {
   const id = hex(16), write = hex(32), read = hex(32), call = (action, token, more = {}) => handleRelay({ action, id, token, ...more }, store);
@@ -29,7 +36,7 @@ test('pair, publish, read, refuse old data and wrong keys, revoke', async () => 
 });
 test('a publish that overlaps revoke cannot bring the link back', async () => {
   const c = fake(), l = await link(make(c)); let release; const set = c.set, gate = new Promise(r => { release = r; });
-  c.set = async (...a) => { await gate; return set(...a); };
+  c.set = async (k, v) => { if (k.endsWith(':data')) await gate; return set(k, v); };
   const late = l.call('publish', l.write, { envelope: envelope(1) }); await new Promise(r => setTimeout(r, 10));
   assert.equal((await l.call('revoke', l.write)).status, 200); release(); await late; assert.equal((await l.call('read', l.read)).status, 404);
 });
@@ -42,7 +49,16 @@ test('links expire, a short cache miss does not end them, and address limits app
 });
 test('lost writes and failed deletes are errors, never a false success', async () => {
   const c = fake(), store = make(c); c.drop = true; await assert.rejects(link(store), { code: 'RELAY_STORAGE_ERROR' }); await assert.rejects(store.ping(), { code: 'RELAY_STORAGE_ERROR' });
-  c.drop = false; const l = await link(store); c.stuck = true; await assert.rejects(l.call('revoke', l.write), { code: 'RELAY_STORAGE_ERROR' });
+  c.drop = false; const l = await link(store); c.drop = true; await assert.rejects(l.call('revoke', l.write), { code: 'RELAY_STORAGE_ERROR' });
+});
+test('revoke waits for a cache that is slow to forget, then every instance refuses the link', async () => {
+  const c = lagging(400), store = make(c, { retryMs: 150 }), l = await link(store); assert.equal((await l.call('publish', l.write, { envelope: envelope(1) })).status, 200);
+  const revoking = l.call('revoke', l.write); await new Promise(r => setTimeout(r, 50)); assert.equal((await revoking).status, 200); assert.equal((await l.call('read', l.read)).status, 404);
+
+  const other = make(c, { revoked: new Map() }); assert.equal((await handleRelay({ action: 'read', id: l.id, token: l.read }, other)).status, 404);
+});
+test('a health check that first sees an older value is not an outage', async () => {
+  const c = lagging(300); c.data.set('health', Date.now() - 45_000); await make(c, { retryMs: 100 }).ping();
 });
 test('an outage is reported as unavailable, not as a revoked link, and the link survives it', async () => {
   const c = fake(); let now = Date.now(); const l = await link(make(c, { now: () => now })); const get = c.get;
