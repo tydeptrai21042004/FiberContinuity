@@ -256,6 +256,8 @@ jobs:
     if: ${{ github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 55
+    outputs:
+      pairing: ${{ steps.relay.outputs.pairing }}
     env:
       FIBER_CONTINUITY_URL: ${{ vars.FIBER_CONTINUITY_URL || 'https://fiber-continuity.vercel.app' }}
     steps:
@@ -311,8 +313,25 @@ jobs:
           } finally { await browser.close(); }
           if (!ready) throw new Error('DEPLOYMENT_OUTDATED_OR_UNREACHABLE: deploy the exact checkout to the configured Vercel URL.');
           NODE
-      - name: Device pairing works on the live site
-        run: node scripts/check-live-relay.mjs
+      - name: Device pairing on the live site (warning only when Redis is not configured)
+        id: relay
+        shell: bash
+        run: |
+          # Redis is optional for this deployment. Only "not configured" is tolerated;
+          # a wrong token, an unreachable database or a broken site still fails.
+          report=evidence/runs/live-relay.json
+          check() { rm -f "$report"; node scripts/check-live-relay.mjs; }
+          relay_code() { node -p "JSON.parse(require('node:fs').readFileSync('$report','utf8')).relayCode" 2>/dev/null || echo UNKNOWN; }
+          if check; then echo 'pairing=passed' >> "$GITHUB_OUTPUT"; exit 0; fi
+          code=$(relay_code)
+          if [[ "$code" == RELAY_NOT_CONFIGURED ]]; then
+            echo 'pairing=not-configured' >> "$GITHUB_OUTPUT"
+            echo '::warning title=Device pairing is off::The live site has no Redis storage, so device pairing was not verified and does not work there.'
+            exit 0
+          fi
+          echo 'pairing=failed' >> "$GITHUB_OUTPUT"
+          echo "::error::Live pairing check failed ($code)."
+          exit 1
       - name: Ten device migrations against the public Testnet RPC
         timeout-minutes: 12
         run: npm run build && node scripts/test-migration-browser.mjs --runs 10 --live-rpc
@@ -375,6 +394,7 @@ jobs:
       WEEK2: ${{ needs.week2-sync.result }}
       BROWSER: ${{ needs.real-browser-testnet.result }}
       MIGRATION: ${{ needs.device-migration.result }}
+      PAIRING: ${{ needs.real-browser-testnet.outputs.pairing || 'not-run' }}
       BROWSER_REQUIRED: ${{ github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     steps:
       - name: Summarize results and enforce required gates
@@ -387,7 +407,8 @@ jobs:
             printf '| Installable SDK, independent consumers and guide files | %s |\n' "$SDK"
             printf '| Week 2 encrypted pairing, Redis Lua and Chromium fixtures | %s |\n' "$WEEK2"
             printf '| Node migration between two browsers (RPC stand-in) | %s |\n' "$MIGRATION"
-            printf '| Live pairing, live-RPC migration and hosted disposable zero-channel Testnet recovery | %s |\n' "$BROWSER"
+            printf '| Live-RPC migration and hosted disposable zero-channel Testnet recovery | %s |\n' "$BROWSER"
+            printf '| Device pairing on the live site (optional until Redis is configured) | %s |\n' "$PAIRING"
             echo ''
             echo 'Hosted browser recovery is required only on the trusted default branch.'
             echo 'A successful workflow does not prove upstream writer quiescence, funded-channel recovery, or real Testnet recovery with funded channels. Guide content, licensing and final committee acceptance require separate review.'
